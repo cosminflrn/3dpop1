@@ -55,7 +55,9 @@ const S = {
     [5.4, P([.3, 1, 3.3], [0, 1.5, 2.3]), P([0, 1.35, -1.2]), { .3: '“Then you have one hour.”' }, () => { if (at(.4)) sfx('conjure'); A.bad.p = t < 4.4 ? 'raise' : 'proud'; A.heir.p = t > 1.4 ? 'clasp' : 'proud'; A.bad.g.rotation.y = mix(PI / 2, 2.4, t); A.heir.g.rotation.y = mix(-PI / 2, -2.4, t - 1.2); const k = ease(min(1, max(0, (t - .8) / 2.4))); glass.visible = k > 0; glass.scale.setScalar(max(.01, k)); glass.rotation.set(0, (1 - k) * 14, 0); glass.position.y = TOP.y + (1 - k) * 1.1; dust.k = t < 3.6 ? t / 3.6 : 0; if (at(3.2)) sfx('press') }, () => fill(1)],
     [4, P([1.1, 1.75, .1], [.5, 1.6, -.45]), P([0, 1.5, -1.9]), { .4: '60:00' }, () => { fill(1 - .012 * t); if (at(.2)) sfx('sand') }, () => { dust.k = 0; A.bad.g.visible = false; put('heir', 1.1, -1.4, -2.2, 'clasp') }],
     [4.2, P([-1.1, 1.75, -3.4], [-.95, 1.7, -3.2]), P([.5, 1.35, .8], [.45, 1.3, 1]), { .8: 'Someone must climb.' }, () => walk('heir', -.6, -.2, -.05, 2.8, .3, 3.2), () => { put('heir', -.6, -.2, 0, 'idle'); A.g1.g.visible = A.g2.g.visible = false }]],
-  level: o => o.level % 2 ? [
+  level: o => o.level === 3 ? [
+    [4.4, P([.75, 1.6, .35], [.45, 1.66, .15]), P([-.95, 1.62, -.45]), { .5: '“He still climbs.”' }, 0, () => { put('bad', -1.05, -.5, .9, 'proud'); put('heir', 1.3, -1.6, -1.2, 'clasp') }],
+    [4.4, P([.3, 1, 3.3], [0, 1.5, 2.3]), P([0, 1.35, -1.2]), { .5: '“Then let him meet himself.”' }, () => { A.bad.p = t > .4 && t < 3.6 ? 'raise' : 'proud'; if (at(.4)) sfx('conjure'); dust.k = t < 3.4 ? t / 3.4 : 0 }]] : o.level % 2 ? [
     [4, P([-1.3, 1.6, -.1], [-.8, 1.65, -.35]), P([.25, 1.45, -1.9]), { .4: o.left + ' left' }, () => { if (at(.3)) sfx('sand') }, () => put('heir', 1, -2.1, -1.4, 'clasp')],
     [4.4, P([-1.1, 1.75, -3.4], [-.95, 1.7, -3.2]), P([.5, 1.35, .8], [.45, 1.3, 1]), { .6: '“Climb. I will hold.”' }, () => walk('heir', -.6, -.2, -.05, 2.8, .2, 3.1), () => put('heir', -.6, -.2, 0)]] : [
     [4, P([1.7, 1.5, .9], [1.3, 1.55, 1.2]), P([.2, 1.45, 3]), { .4: '“Footsteps, below.”' }, 0, () => put('heir', .1, 2.9, -.3, 'clasp')],
