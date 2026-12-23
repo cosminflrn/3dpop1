@@ -39,7 +39,7 @@ export const mesh = (g, m) => new T.Mesh(bake(g), m);
 const box = (w, h, d, m) => mesh(new T.BoxGeometry(w, h, d), m);
 
 // Loads a level from levels.js into its own group; free() drops it
-export const free = g => { g.removeFromParent(); g.traverse(o => { if (o.isMesh) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.material && !flames.includes(o.material)) o.material.dispose() }) };
+export const free = g => { g.removeFromParent(); g.traverse(o => { if (o.isMesh || o.isPoints) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.material && !flames.includes(o.material)) o.material.dispose() }) };
 export function build(stage, L) {
   const scene = new T.Group(); stage.add(scene); K = L.keys; MAP = L.map.trim().split('\n').map(r => [...r]); W = MAP[0].length; H = MAP.length;
   SHUT = new Set([...Object.values(L.gates).map(g => g[0] + ',' + g[1]), L.door + ',0', L.door + ',1']);
@@ -55,18 +55,18 @@ export function build(stage, L) {
   LAMPS = L.lamps?.map(l => [...l]) || []; if (!L.lamps) for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) { const k = K[MAP[z][x]]; if (!k || k[2] || k[3] || SHUT.has(x + ',' + z) || LAMPS.some(l => Math.hypot(l[0] - x, l[1] - z) < 3.3)) continue; const d = DIRS.find(d => solidAt(x + d[0], z + d[1], k[0] + 2.7)); if (d) LAMPS.push([x, z, ...d]) }
   for (const l of LAMPS) { const y = K[MAP[l[1]][l[0]]][0] + 2.7, ok = (a, b) => solidAt(l[0] + a, l[1] + b, y); if (!ok(l[2], l[3])) { const d = DIRS.find(d => ok(...d)); [l[2], l[3]] = d || [0, 0] } }
   for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) {
-    const k = K[MAP[z][x]]; if (!k) continue; const [f, c, dead, deep] = k, X = x * S, Z = z * S;
+    const k = K[MAP[z][x]]; if (!k) continue; const [f, c, dead, deep, air] = k, X = x * S, Z = z * S;
     const open = (a, b) => { const n = K[MAP[z + b]?.[x + a]]; return n && n[0] <= f };
     const ao = (a, b) => (open(a, 0) && open(0, b) && open(a, b)) ? 1 : .5, uvf = p => [p[0] / 2, p[2] / 2], q = deep ? 0 : dead ? .45 : 1;
     quad('floor', [X, f, Z], [X, f, Z + S], [X + S, f, Z + S], [X + S, f, Z], [0, 1, 0], uvf, [ao(-1, -1) * q, ao(-1, 1) * q, ao(1, 1) * q, ao(1, -1) * q]);
-    quad('roof', [X, c, Z], [X + S, c, Z], [X + S, c, Z + S], [X, c, Z + S], [0, -1, 0], uvf, [.5, .5, .5, .5]);
+    if (!air) quad('roof', [X, c, Z], [X + S, c, Z], [X + S, c, Z + S], [X, c, Z + S], [0, -1, 0], uvf, [.5, .5, .5, .5]);
     for (const [dx, dz] of DIRS) {
       const n = K[MAP[z + dz]?.[x + dx]], ex = X + 1 + dx, ez = Z + 1 + dz, tx = dz, tz = -dx;
       const wall = (lo, hi) => { for (let y = lo; y < hi - .01; y += 1) { const t = Math.min(hi, y + 1), P = (s, y) => [ex + tx * s, y, ez + tz * s], sh = y => (.55 + .45 * Math.min(1, (y - f) / 1.2, (c - y) / 1.5 + .2)) * (deep ? Math.min(1, (y - f) / 13) : 1);
         quad('wall', P(-1, y), P(-1, t), P(1, t), P(1, y), [-dx, 0, -dz], p => [(dx ? p[2] : p[0]) / 2, p[1] / 2], [sh(y), sh(t), sh(t), sh(y)]) } };
       if (!n) { wall(f, c); const u = Math.abs(tx), v = Math.abs(tz);
         if (!deep) for (const [y, h, d, c2] of [[f + .11, .22, .16, 0x33475f], [f + .27, .1, .09, 0x52677f], [c - .1, .2, .2, 0x3b5069], [c - .26, .12, .11, 0x60758c]]) add(ex - dx * d / 2, y, ez - dz * d / 2, u * 2 + v * d, h, v * 2 + u * d, c2);
-        if (deep) add(ex - dx * .1, c - .1, ez - dz * .1, u * 2 + v * .2, .2, v * 2 + u * .2, 0x3b5069); else if (c - f > 4 && (x + z) % 2 && !lit(x, z, dx, dz)) { for (let y = f; y < c - .5; y++) add(ex - dx * .06, y + .5, ez - dz * .06, .26 + u * .18, .96, .26 + v * .18, (y - f) % 2 ? 0x2c3d54 : 0x35485f); for (const y of [f + .2, c - .35]) add(ex - dx * .08, y, ez - dz * .08, .34 + u * .26, .3, .34 + v * .26, 0x4a5f77) }
+        if (deep) add(ex - dx * .1, c - .1, ez - dz * .1, u * 2 + v * .2, .2, v * 2 + u * .2, 0x3b5069); else if (c - f > 4 && (x + z) % 2 && !lit(x, z, dx, dz)) { for (let y = f; y < c - .5; y++) add(ex - dx * .06, y + .5, ez - dz * .06, .26 + u * .18, .96, .26 + v * .18, (y - f) % 2 ? 0x2c3d54 : 0x35485f); for (const y of [f + .2, c - .35]) add(ex - dx * .08, y, ez - dz * .08, .34 + u * .26, .3, .34 + v * .26, 0x4a5f77); if (L.banner && (x + z * 3) % 4 < 2) { const s = (w, h, y, d, c) => add(ex - dx * d, y, ez - dz * d, u * w + v * .03, h, v * w + u * .03, c); s(.7, 2.1, f + 3.4, .2, L.banner); s(.8, .08, f + 4.47, .21, 0xc79a3a); s(.7, .08, f + 2.33, .21, 0xc79a3a); s(.26, .26, f + 3.5, .215, 0xc79a3a) } }
         else if (c - f > 4 && (x * 3 + z * 5) % 4 < 2 && !SHUT.has(x + ',' + z) && !lit(x, z, dx, dz)) { wins.push([ex, f + 1.5, ez, dx, dz]); for (const t of [-.25, 0, .25]) add(ex - dx * .05 + tx * t, f + 2.2, ez - dz * .05 + tz * t, .035, 1.35, .035, 0x5d6f84) } }
       else { if (n[0] > f) wall(f, n[0]); if (n[1] < c) wall(Math.max(n[1], f), c);
         if (n[0] < f) add(ex - dx * .07, f - .05, ez - dz * .07, Math.abs(tx) * 2 + Math.abs(dx) * .2, .12, Math.abs(tz) * 2 + Math.abs(dz) * .2, 0xa3b2c2) }
@@ -78,8 +78,12 @@ export function build(stage, L) {
   }
   // Barred arches onto the void
   { const arch = (s, r) => { s.moveTo(-r, r - .5); s.lineTo(r, r - .5); s.lineTo(r, 1); s.absarc(0, 1, r, 0, Math.PI); s.lineTo(-r, r - .5); return s }, fr = new T.Shape(); fr.moveTo(-.64, -.12); fr.lineTo(.64, -.12); fr.lineTo(.64, 1); fr.absarc(0, 1, .64, 0, Math.PI); const hole = arch(new T.Path(), .5); fr.holes.push(hole);
-    const a = new T.InstancedMesh(new T.ShapeGeometry(arch(new T.Shape(), .5)), new T.MeshBasicMaterial({ color: 0, fog: false }), wins.length), b = new T.InstancedMesh(bake(new T.ExtrudeGeometry(fr, { depth: .1, bevelEnabled: false })), mat(0x6f8398), wins.length), o = new T.Object3D();
-    wins.forEach(([x, y, z, dx, dz], i) => { o.position.set(x - dx * .012, y, z - dz * .012); o.rotation.y = Math.atan2(-dx, -dz); o.updateMatrix(); a.setMatrixAt(i, o.matrix); b.setMatrixAt(i, o.matrix) }); scene.add(a, b) }
+    const a = new T.InstancedMesh(new T.ShapeGeometry(arch(new T.Shape(), .5)), new T.MeshBasicMaterial({ color: L.tower ? 0x14264c : 0, fog: false }), wins.length), b = new T.InstancedMesh(bake(new T.ExtrudeGeometry(fr, { depth: .1, bevelEnabled: false })), mat(0x6f8398), wins.length), o = new T.Object3D();
+    wins.forEach(([x, y, z, dx, dz], i) => { o.position.set(x - dx * .012, y, z - dz * .012); o.rotation.y = Math.atan2(-dx, -dz); o.updateMatrix(); a.setMatrixAt(i, o.matrix); b.setMatrixAt(i, o.matrix) }); scene.add(a, b);
+    // Tower: moonlight falls through the arches
+    if (L.tower && wins.length) { const q = new T.BufferGeometry(), A = s => [s * .48, 1.4, .06], B = s => [s * .75, -1.45, 1.85]; q.setAttribute('position', new T.Float32BufferAttribute([A(-1), B(-1), B(0), A(-1), B(0), A(0), A(0), B(0), B(1), A(0), B(1), A(1)].flat(), 3)); q.setAttribute('color', new T.Float32BufferAttribute([0, 0, .012, 0, .012, .075, .075, .012, 0, .075, 0, 0].flatMap(v => [v * .6, v * .8, v * 1.2]), 3)); const m = new T.InstancedMesh(q, new T.MeshBasicMaterial({ vertexColors: true, side: 2, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false }), wins.length); m.instanceMatrix.copy(b.instanceMatrix); m.frustumCulled = false; scene.add(m) } }
+  // Open roofs: stars and a moon that follow the camera
+  let stars = null; if (L.tower) { stars = new T.Group(); const p = []; for (let i = 0; i < 260; i++) { const r = k => Math.abs(Math.sin(i * k) * 4375.5) % 1, a = r(12.99) * 6.283, y = .12 + r(78.23) * .86, c = Math.sqrt(1 - y * y); p.push(Math.sin(a) * c * 62, y * 62, Math.cos(a) * c * 62) } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); const m = new T.Mesh(new T.CircleGeometry(4, 20), new T.MeshBasicMaterial({ color: 0xe8eefc, fog: false })), h = new T.Sprite(new T.SpriteMaterial({ map: glow, color: 0x6a90e0, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: .5 })); m.position.set(20, 44, -34); m.lookAt(0, 0, 0); h.position.copy(m.position).multiplyScalar(1.12); h.scale.setScalar(26); stars.add(new T.Points(q, new T.PointsMaterial({ color: 0xdfe8ff, size: 2, sizeAttenuation: false, fog: false })), h, m); stars.traverse(o => o.frustumCulled = false); scene.add(stars) }
   // Urns
   for (const [x, z, h] of L.urns) {
     const p = mesh(new T.LatheGeometry([[0, 0], [.17, 0], [.3, .28], [.28, .5], [.13, .68], [.18, .76]].map(a => new T.Vector2(...a)), 8), mat(h ? 0x8a6a34 : 0x3d5674, { side: 2 })); p.position.set(x * S, h, z * S); scene.add(p);
@@ -118,6 +122,13 @@ export function build(stage, L) {
   const slabs = (L.slabs || []).map(a => slab(...a));
   // Conjured stones: solid for part of a cycle, blink before they go
   const pulses = (L.pulses || []).map(([x, z, y, ph]) => { const m = box(1.96, .3, 1.96, mat(0x6f8cc8, { emissive: 0x3060ff, emissiveIntensity: .5 })); m.position.set(at(x), y - .15, at(z)); scene.add(m); return { m, s: solid(at(x), y - .3, at(z), 2, .3, 2), ph, k: 1, x: at(x), y, z: at(z) } });
+  // Twin stones: magenta hold only while the world is upside down, blue only while it is upright
+  const ghosts = (L.ghosts || []).map(([x, z, y, up]) => { const c = up ? 0x40c8ff : 0xff50c8, m = box(1.96, .3, 1.96, mat(c, { emissive: c, emissiveIntensity: .5, transparent: true })); m.position.set(at(x), y - .15, at(z)); scene.add(m); return { m, up: !!up, k: 0, x: at(x), z: at(z), s: solid(at(x), y - .3, at(z), 2, .3, 2) } });
+  // Bridge of light: [x, first z, last z, y]
+  const bridge = []; if (L.bridge) { const [x, a, b, y] = L.bridge; for (let z = a; z >= b; z--) { const m = box(1.9, .12, 1.9, mat(0xfff0c0, { emissive: 0xffd070, emissiveIntensity: 1.2, transparent: true, opacity: 0 })), s = solid(at(x), y - .12, at(z), 2, .12, 2), h = new T.Sprite(new T.SpriteMaterial({ map: glow, color: 0xffc860, blending: T.AdditiveBlending, depthWrite: false, opacity: 0 })); h.scale.set(3.4, 1.6, 1); m.position.set(at(x), y - .06, at(z)); m.add(h); s.on = m.visible = false; scene.add(m); bridge.push({ m, h, s, k: 0, x: at(x), z: at(z) }) } }
+  // Columns, throne
+  const pillars = (L.pillars || []).map(([x, z]) => { const [f, c] = cell(at(x), at(z)), g = new T.Group(), P = (a, b, h, y, m, n = 10) => { const o = mesh(new T.CylinderGeometry(a, b, h, n), m); o.position.y = y; g.add(o) }; P(.29, .34, c - f, (c - f) / 2, stone); P(.5, .5, .24, .12, trim, 8); P(.4, .44, .14, .31, brass); P(.36, .36, .1, 2.9, brass); P(.6, .32, .5, c - f - .25, trim, 8); g.position.set(at(x), f, at(z)); scene.add(g); return solid(at(x), f, at(z), .7, c - f, .7) });
+  if (L.throne) { const [x, z] = L.throne, f = cell(at(x), at(z))[0], g = new T.Group(), P = (w, h, d, x, y, z, m) => { const o = box(w, h, d, m); o.position.set(x, y, z); g.add(o) }, red = mat(0x8a1828, { map: GRAIN.cloth }), gem = mat(0x9a40ff, { emissive: 0x7a20ff, emissiveIntensity: .8 }); P(1.3, .5, 1, 0, .25, 0, brass); P(1, .12, .8, 0, .56, .06, red); P(1.3, 2, .22, 0, 1.4, -.42, brass); P(.95, 1.5, .06, 0, 1.4, -.29, red); for (const s of [1, -1]) { P(.16, .4, .9, s * .57, .8, .02, brass); const o = mesh(new T.OctahedronGeometry(.17), gem); o.position.set(s * .57, 2.6, -.42); g.add(o) } const o = mesh(new T.OctahedronGeometry(.26), gem); o.position.set(0, 2.75, -.42); g.add(o); g.position.set(at(x), f, at(z)); scene.add(g); pillars.push(solid(at(x), f, at(z), 1.4, 2.4, 1.1)) }
   const trap = (x, z) => { const y = cell(at(x), at(z))[0], g = new T.Group(); for (let i = 0; i < 16; i++) { const c = mesh(new T.ConeGeometry(.06, 1, 4), steel); c.position.set(-.72 + (i % 4) * .48, .5, -.72 + (i >> 2) * .48); g.add(c);
       const h = new T.Mesh(new T.CircleGeometry(.1, 8), new T.MeshBasicMaterial({ color: 0x0b0f10 })); h.rotation.x = -Math.PI / 2; h.position.set(at(x) + c.position.x, y + .012, at(z) + c.position.z); scene.add(h) } g.position.set(at(x), y - 1.05, at(z)); scene.add(g); return { g, y, x: at(x), z: at(z), t: 0, e: 0, bit: false } };
   const traps = (L.traps || []).map(a => trap(...a));
@@ -125,7 +136,7 @@ export function build(stage, L) {
   const presses = (L.presses || []).map(a => press(...a));
   const item = (x, z, k, y) => { const f = y ?? cell(at(x), at(z))[0], g = new T.Group();
     if (k === 'sword') { const p = box(.8, .7, .8, trim); p.position.y = .35; const b = blade(); b.position.y = 1.75; b.rotation.x = Math.PI; b.name = 'spin'; g.add(p, b) }
-    else { const c = k === 'heal' ? 0xff3b30 : k === 'life' ? 0xffc030 : k === 'feather' ? 0xd4ecff : 0x8fe04a, v = mesh(new T.LatheGeometry([[0, 0], [.13, 0], [.16, .14], [.05, .28], [.05, .38], [.08, .4]].map(a => new T.Vector2(...a)), 8), mat(c, { emissive: c, emissiveIntensity: .4 })), h = new T.Sprite(new T.SpriteMaterial({ map: glow, color: c, blending: T.AdditiveBlending, depthWrite: false, opacity: .6 })); h.position.y = .25; h.scale.setScalar(1); if (k === 'life') { v.scale.setScalar(1.7); h.position.y = .4; h.scale.setScalar(2.2); const t = mesh(new T.TorusGeometry(.2, .03, 4, 14), brass); t.rotation.x = Math.PI / 2; t.position.y = .5; t.name = 'spin'; g.add(t) } g.add(v, h) }
+    else { const c = k === 'heal' ? 0xff3b30 : k === 'life' ? 0xffc030 : k === 'feather' ? 0xd4ecff : k === 'flip' ? 0xff50c8 : k === 'cure' ? 0x40c8ff : 0x8fe04a, v = mesh(new T.LatheGeometry([[0, 0], [.13, 0], [.16, .14], [.05, .28], [.05, .38], [.08, .4]].map(a => new T.Vector2(...a)), 8), mat(c, { emissive: c, emissiveIntensity: .4 })), h = new T.Sprite(new T.SpriteMaterial({ map: glow, color: c, blending: T.AdditiveBlending, depthWrite: false, opacity: .6 })); h.position.y = .25; h.scale.setScalar(1); if (k === 'life') { v.scale.setScalar(1.7); h.position.y = .4; h.scale.setScalar(2.2); const t = mesh(new T.TorusGeometry(.2, .03, 4, 14), brass); t.rotation.x = Math.PI / 2; t.position.y = .5; t.name = 'spin'; g.add(t) } if (k === 'flip' || k === 'cure') { v.scale.setScalar(1.4); h.position.y = .35; h.scale.setScalar(1.7); const t = mesh(new T.OctahedronGeometry(.07), mat(c, { emissive: c, emissiveIntensity: .8 })); t.position.set(.24, .4, 0); const s = new T.Group(); s.add(t); s.name = 'spin'; g.add(s) } g.add(v, h) }
     g.position.set(at(x), f, at(z)); scene.add(g); return { g, k, x: at(x), y: f, z: at(z), got: false } };
   const items = L.items.map(a => item(...a));
   // Enchanted mirror across a passage along x: only a running leap goes through
@@ -134,7 +145,7 @@ export function build(stage, L) {
     const glass = new T.Mesh(new T.PlaneGeometry(1.7, 3.1), new T.MeshBasicMaterial({ color: 0x86a8ff, transparent: true, opacity: .3, side: 2, depthWrite: false })), sheen = new T.Sprite(new T.SpriteMaterial({ map: glow, color: 0x7a50ff, blending: T.AdditiveBlending, depthWrite: false, opacity: .35 })); glass.position.y = sheen.position.y = 1.6; glass.rotation.y = Math.PI / 2; sheen.scale.set(3.4, 4.4, 1); g.add(glass, sheen); solid(x, f + 3.1, z, .4, c - f - 3.1, 2);
     const bits = Array.from({ length: 26 }, () => { const b = new T.Mesh(new T.CircleGeometry(.1 + Math.random() * .16, 3), new T.MeshBasicMaterial({ color: 0xbcd0ff, side: 2, transparent: true, opacity: .8 })); b.visible = false; g.add(b); return { b } });
     mirror = { x, y: f, z, glass, sheen, bits, s: solid(x, f, z, .3, 3.1, 2) } }
-  return { root: scene, mirror, pulses, hit, ground, gates: { ...gates, door }, plates, slabs, traps, presses, items, lamps, flames };
+  return { root: scene, mirror, ghosts, bridge, pillars, stars, pulses, hit, ground, gates: { ...gates, door }, plates, slabs, traps, presses, items, lamps, flames };
 }
 // Grip at origin, points up; w = scimitar
 export function blade(w, l = .8) {

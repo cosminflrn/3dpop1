@@ -1,7 +1,8 @@
-// Cells are 2 m. key: [floor, ceiling, spikes, bottomless]. Yaw: 0 south, PI/2 east
+// Cells are 2 m. key: [floor, ceiling, spikes, bottomless, open sky (use the level's top ceiling)]. Yaw: 0 south, PI/2 east
 // gates: id: [x, z, along x, colour]. plates: [x, z, { up, down, t seconds, twin: pressed by the Shadow }]
 // foes: [kind, x, z, yaw, area, gate it opens, area below]. cps, hints: zone first; optional test g => bool
 // theft: opening the gate sends the Shadow to an item. ambush: it waits over the pit. mouse: zone that locks the hero in
+// Foes sharing a gate must all fall. tower: moonlight, stars. ghosts: [x, z, y, 1 = solid upright, else upside down]. shade, king: finale zones
 const PI = Math.PI, E = PI / 2, TEAL = 0x30d0b0, VIOLET = 0xb060ff, RED = 0xff5040;
 export const LEVELS = [{
   song: 'play', start: [2, 2, E],
@@ -262,4 +263,154 @@ export const LEVELS = [{
   foes: [['captain', 3, 17, E, [1, 15, 5, 19], 'e'], ['heavy', 10, 10, 0, [5, 9, 15, 13], 'back']], mouse: [7, 4, 13, 6],
   cps: [[7, 15, 13, 19, [10, 18, PI]], [20, 15, 20, 19, [20, 17, -E]], [7, 9, 13, 13, [10, 13, PI], g => g.G.back.up]],
   hints: [[8, 21, 12, 22, 'Level 8'], [7, 15, 13, 19, 'West, then east, then north.', '', g => !g.G.hall.up]]
+}, {
+  song: 'odd', start: [10, 20, PI], tower: 1, banner: 0x5a2470, tint: [0xd8c4e4, 0xc4b0d0], sky: 2.5, fog: [0x05030c, 14, 60],
+  keys: { a: [0, 6], h: [0, 9], s: [0, 11, 0, 0, 1], X: [-16, 11, 0, 1, 1] },
+  map: `
+##########a#############
+######hhhhhhhhh#########
+######hhhhhhhhh#########
+######hhhhhhhhh#########
+######hhhhhhhhh#########
+##########a#############
+######sssssssss#########
+######sssssssss#########
+#####XXXXXXXXXXX########
+#####XXXXXXXXXXX########
+#####XXXXXXXXXXX########
+#####XXXXXXXXXXX########
+#####XXXXXXXXXXX########
+######sssssssss#########
+#hhh##sssssssss#XXXXhh##
+#hhhaasssssssssaXXXXhh##
+#hhh##sssssssss#XXXXhh##
+##########a#############
+#######hhhhhhh##########
+#######hhhhhhh##########
+#######hhhhhhh##########
+########################`,
+  urns: [[7.3, 20.7, 0], [13.7, 20.7, 0], [6.3, 13.4, 0], [14.7, 16.7, 0], [1.3, 14.3, 0], [21.7, 14.3, 0], [6.3, 1.3, 0], [14.7, 1.3, 0]],
+  gates: { w: [5, 15, 1, 0xff50c8] }, door: 10, plates: [], traps: [[4, 15]], pillars: [[7, 14], [13, 14], [7, 3], [13, 3]],
+  ghosts: [[10, 12, 0], [10, 11, 0], [11, 11, 0], [12, 11, 0], [12, 10, 0], [12, 9, 0], [12, 8, 0], [16, 15, 0], [17, 15, 0], [18, 15, 0], [19, 15, 0]],
+  items: [[2, 15, 'flip'], [21, 15, 'life'], [7, 6, 'cure'], [6, 16, 'cure'], [13, 6, 'heal'], [21, 16, 'heal'], [7, 18, 'heal']],
+  foes: [['captain', 10, 14, 0, [6, 13, 14, 16], 'w'], ['guard', 8, 2, 0, [6, 1, 14, 4], 'door'], ['guard', 12, 2, 0, [6, 1, 14, 4], 'door']],
+  cps: [[6, 13, 14, 16, [10, 16, PI], g => g.G.w.up], [6, 6, 14, 7, [10, 7, PI]]],
+  hints: [[7, 18, 13, 20, 'Level 9'], [6, 13, 14, 16, 'No way over. Try the west vial.', '', g => g.G.w.up && !g.H.flip], [6, 13, 14, 16, 'Pink stones hold while you are upside down.', '', g => g.H.flip], [6, 6, 14, 7, 'Two of them. Keep both in sight.', '', g => !g.H.flip]]
+}, {
+  song: 'watch', start: [5, 22, PI], tower: 1, banner: 0x8a1828, tint: [0xe8ccb4, 0xd4b8a0], sky: 2.5, fog: [0x090503, 14, 60],
+  keys: { a: [0, 6], k: [-4, 6, 1], h: [0, 10], X: [-14, 13, 0, 1, 1], s: [2, 13, 0, 0, 1], v: [4, 9], V: [4, 12] },
+  map: `
+####################v#####
+################VVVVVVVVV#
+################VVVVVVVVV#
+################VVVVVVVVV#
+################VVVVVVVVV#
+################VVVVVVVVV#
+####################v#####
+#hhhhhhhhhh#XXXXssssssss##
+#hhhhhhhhhh#XXXXssssssss##
+#hhhhhhhhhhaXXXXssssssss##
+#hhhhhhhhhh#XXXXssssssss##
+#hhhhhhhhhh###############
+#####a####################
+#####k####################
+#####k####################
+#####a####################
+#hhhhhhhhhh###############
+#hhhhhhhhhh###############
+#hhhhhhhhhh###############
+#hhhhhhhhhh###############
+#####a####################
+###hhhhh##################
+###hhhhh##################
+##########################`,
+  urns: [[3.3, 22.7, 0], [7.7, 22.7, 0], [1.3, 19.7, 0], [10.7, 19.7, 0], [10.7, 16.3, 0], [1.3, 7.3, 0], [10.7, 11.7, 0], [23.7, 10.7, 2], [16.3, 1.3, 4], [24.7, 1.3, 4]],
+  gates: { n1: [5, 15, 0], n2: [11, 9, 1], up: [20, 6, 0, RED] }, door: 20, plates: [[22, 10, { up: 'up', t: 7 }]], slabs: [[5, 14, 0], [5, 13, 0]],
+  pillars: [[3, 18], [8, 18], [3, 9], [8, 9], [18, 3], [22, 3]], ghosts: [[12, 9, 0], [12, 8, 0], [13, 8, 0], [14, 8, 0], [14, 9, 0], [15, 9, 0]],
+  items: [[1, 7, 'flip'], [16, 8, 'cure'], [23, 8, 'life'], [10, 7, 'cure'], [1, 11, 'heal'], [1, 16, 'heal'], [17, 10, 'heal'], [24, 5, 'heal']],
+  foes: [['guard', 3, 16, 0, [1, 16, 10, 19], 'n1'], ['guard', 8, 16, 0, [1, 16, 10, 19], 'n1'], ['captain', 4, 8, 0, [1, 7, 10, 11], 'n2'], ['guard', 7, 8, 0, [1, 7, 10, 11], 'n2'], ['captain', 18, 1, 0, [16, 1, 24, 5], 'door'], ['captain', 22, 1, 0, [16, 1, 24, 5], 'door'], ['guard', 20, 2, 0, [16, 1, 24, 5], 'door']],
+  cps: [[4, 16, 6, 17, [5, 17, PI], g => g.G.n1.up], [1, 7, 10, 11, [6, 11, PI], g => g.G.n2.up], [16, 7, 23, 10, [18, 9, PI]]],
+  hints: [[3, 21, 7, 22, 'Level 10. The barracks.'], [1, 7, 10, 11, 'A strange vial, north-west.', '', g => g.G.n2.up && !g.H.flip], [16, 7, 23, 10, 'The antidote is blue.', '', g => g.H.flip], [16, 7, 23, 10, 'Press, then climb the north step.', '', g => !g.H.flip && !g.G.up.up]]
+}, {
+  song: 'odd', start: [11, 27, PI], tower: 1, banner: 0x1f5f6a, tint: [0xb8d0dc, 0xa8bccc], sky: 2.4, fog: [0x03060c, 14, 60],
+  keys: { a: [0, 6], h: [0, 9], s: [0, 11, 0, 0, 1], X: [-16, 11, 0, 1, 1] },
+  map: `
+###########h############
+######hhhhhhhhhhh#######
+######hhhhhhhhhhh#######
+######hhhhhhhhhhh#######
+######hhhhhhhhhhh#######
+######hhhhhhhhhhh#######
+###########a############
+####sssssssssssssss#####
+####XXXXXXXXXXXXXXX#####
+####XXXXXXXXXXXXXXX#####
+####XXXXXXXXXXXXXXX#####
+####XXXXXXXXXXXXXXX#####
+####XXXXXXsssXXXXXX#####
+####XXXXXXsssXXXXXX#####
+####XXXXXXXXXXXXXXX#####
+####XXXXXXXXXXXXXXX#####
+####XXXXXXXXXXXXXXX#####
+####XXXXXXXXXXXXXXX#####
+####sssssssssssssss#####
+###########a############
+#hhh##hhhhhhhhhhh##hhh##
+#hhh##hhhhhhhhhhh##hhh##
+#hhhaahhhhhhhhhhhaahhh##
+#hhh##hhhhhhhhhhh##hhh##
+#hhh##hhhhhhhhhhh##hhh##
+###########a############
+#########hhhhh##########
+#########hhhhh##########
+########################`,
+  urns: [[9.3, 27.7, 0], [13.7, 27.7, 0], [6.3, 24.7, 0], [16.7, 24.7, 0], [1.3, 20.3, 0], [21.7, 20.3, 0], [4.4, 18.7, 0], [18.6, 7.3, 0], [6.3, 1.3, 0], [16.7, 1.3, 0]],
+  gates: { e: [17, 22, 1, TEAL], n: [11, 19, 0, 0xffc030] }, door: 11, plates: [[21, 22, { up: 'n' }]], traps: [[5, 22], [11, 25]], presses: [[18, 22, .4]],
+  pillars: [[8, 21], [14, 21], [8, 23], [14, 23], [8, 3], [14, 3]],
+  ghosts: [[11, 17, 0], [11, 16, 0], [12, 16, 0], [12, 15, 0], [12, 14, 0], [9, 15, 0, 1], [9, 16, 0, 1], [10, 11, 0, 1], [9, 11, 0, 1], [9, 10, 0, 1], [9, 9, 0, 1], [9, 8, 0, 1], [12, 11, 0], [13, 11, 0]],
+  items: [[2, 22, 'flip'], [10, 12, 'cure'], [4, 18, 'cure'], [18, 18, 'heal'], [13, 26, 'heal'], [20, 24, 'life'], [2, 24, 'heal'], [20, 20, 'heal'], [18, 7, 'heal'], [5, 7, 'heal'], [2, 20, 'bad']],
+  foes: [['captain', 11, 21, 0, [6, 20, 16, 24], 'e'], ['guard', 7, 22, E, [6, 20, 16, 24], 'e'], ['guard', 15, 22, -E, [6, 20, 16, 24], 'e'], ['heavy', 9, 2, 0, [6, 1, 16, 5], 'door'], ['captain', 13, 2, 0, [6, 1, 16, 5], 'door']],
+  cps: [[6, 20, 16, 24, [11, 23, PI], g => g.G.e.up], [4, 18, 18, 18, [11, 18, PI]], [10, 12, 12, 13, [11, 13, PI], g => !g.H.flip], [4, 7, 18, 7, [11, 7, PI]]],
+  hints: [[9, 26, 13, 27, 'Level 11'], [6, 20, 16, 24, 'Gold gate: press the plate, east.', '', g => g.G.e.up && !g.G.n.up], [4, 18, 18, 18, 'Pink needs you upside down. The vial is west.', '', g => !g.H.flip], [10, 12, 12, 13, 'Take the antidote, then the blue stones.', '', g => g.H.flip], [10, 12, 12, 13, 'Blue stones, north.', '', g => !g.H.flip], [4, 7, 18, 7, 'Iron and speed. Slip the heavy one.']]
+}, {
+  song: 'last', start: [2, 27, E], tower: 1, banner: 0x6a1430, tint: [0xe4d0d8, 0xd0bcc4], sky: 2.6, fog: [0x070309, 15, 62],
+  keys: { a: [0, 6], k: [-4, 6, 1], e: [.3, 9], d: [.3, 12], h: [0, 12], s: [0, 13, 0, 0, 1], X: [-18, 13, 0, 1, 1] },
+  map: `
+##########e##########
+#####ddddddddddd#####
+#####ddddddddddd#####
+#####hhhhhhhhhhh#####
+#####hhhhhhhhhhh#####
+#####hhhhhhhhhhh#####
+#####hhhhhhhhhhh#####
+#####hhhhhhhhhhh#####
+##########a##########
+#######sssssss#######
+####XXXXXXXXXXXXX####
+####XXXXXXXXXXXXX####
+####XXXXXXXXXXXXX####
+####XXXXXXXXXXXXX####
+####XXXXXXXXXXXXX####
+####XXXXXXXXXXXXX####
+####XXXXXXXXXXXXX####
+####sssssssssssss####
+####sssssssssssss####
+####sssssssssssss####
+####sssssssssssss####
+####sssssssssssss####
+##########a##########
+##########k##########
+##########k##########
+##########a##########
+#hhhh###hhhhhh#######
+#hhhhaaahhhhhh#######
+#hhhh###hhhhhh#######
+#####################`,
+  urns: [[1.3, 26.3, 0], [1.3, 28.7, 0], [13.7, 28.7, 0], [4.4, 21.7, 0], [16.6, 21.7, 0], [7.3, 9.3, 0], [13.7, 9.3, 0], [5.3, 7.7, 0], [15.7, 7.7, 0]],
+  gates: {}, door: 10, plates: [], slabs: [[10, 24, 0], [10, 23, 0]], traps: [[9, 27]], presses: [[5, 27, 0], [7, 27, 1.1]],
+  pillars: [[5, 18], [15, 18], [5, 20], [15, 20], [6, 4], [14, 4], [6, 6], [14, 6]], throne: [10, 2], bridge: [10, 16, 10, 0],
+  items: [[13, 26, 'heal'], [4, 21, 'heal'], [8, 9, 'heal'], [12, 9, 'heal']],
+  foes: [['shade', 10, 18, 0, [4, 17, 16, 21], 'door'], ['king', 10, 3, 0, [5, 1, 15, 7], 'door']], shade: [4, 17, 16, 21], king: [5, 3, 15, 7], whole: [10, 18, PI],
+  cps: [[4, 20, 16, 21, [10, 21, PI], g => !g.tale.whole], [7, 9, 13, 9, [10, 9, PI]]],
+  hints: [[1, 26, 4, 28, 'Level 12. The throne.'], [4, 17, 16, 21, 'Cross the light.', '', g => g.tale.whole], [7, 9, 13, 9, 'Drink. He is waiting.']]
 }];

@@ -16,4 +16,6 @@ Third-person 3D palace platformer for the browser. The Vizier has seized the thr
 | Mute / pause | M / Esc | Top-right buttons |
 | Skip scene | Enter / click | Skip |
 
+Progress is saved in the browser: **Continue**, or pick any level you have reached. Pink vials turn the world upside down, blue ones turn it back.
+
 Local: `python -m http.server`

@@ -61,14 +61,18 @@ const S = {
     [4.2, P([.75, 1.6, .35], [.45, 1.66, .15]), P([-.95, 1.62, -.45]), { .5: '“His shadow is free.”' }, 0, () => { put('bad', -1.05, -.5, .9, 'proud'); put('heir', 1.3, -1.6, -1.2, 'clasp') }],
     [4.2, P([1.7, 1.5, .5], [1.4, 1.5, .3]), P([0, 1.4, -1]), { .5: '“It is thirsty.”' }, () => { if (t > .4) A.bad.p = 'point' }]] : o.level === 7 ? [
     [4.6, P([-.9, .75, 1.6], [-.55, .6, 1.3]), P([.35, .55, -.1]), { .5: '“Find him, little one.”' }, () => { if (at(1.6)) sfx('squeak'); A.mouse.p = t > 1.2 ? 'sit' : 'idle' }, () => { put('heir', .7, -.4, -.9, 'kneel'); put('mouse', .1, .15, 2.4) }],
-    [3.6, P([1.9, .45, 2.2], [1.5, .35, 2]), P([0, .1, .4], [-1.6, .1, 1.6]), { .5: o.left + ' left' }, () => { if (at(.7)) sfx('scurry'); walk('mouse', .1, .15, -2.8, 2.6, .7, 2.6) }, () => A.mouse.p = 'idle']] : o.level % 2 ? [
+    [3.6, P([1.9, .45, 2.2], [1.5, .35, 2]), P([0, .1, .4], [-1.6, .1, 1.6]), { .5: o.left + ' left' }, () => { if (at(.7)) sfx('scurry'); walk('mouse', .1, .15, -2.8, 2.6, .7, 2.6) }, () => A.mouse.p = 'idle']] : o.level === 8 ? [
+    [4.4, P([.75, 1.6, .35], [.45, 1.66, .15]), P([-.95, 1.62, -.45]), { .5: '“Every guard. Upstairs. Now.”' }, () => { if (t > .4) A.bad.p = 'point' }, () => { put('bad', -1.05, -.5, .9, 'proud'); put('heir', 1.3, -1.6, -1.2, 'clasp') }],
+    [4, P([1.7, 1.5, .5], [1.3, 1.5, .1]), P([0, 1.45, -1.9]), { .5: '“And turn his world over.”' }, () => { if (at(.4)) sfx('conjure'); A.bad.p = t < 3 ? 'raise' : 'proud'; dust.k = t < 3 ? t / 3 : 0 }]] : o.level === 11 ? [
+    [4.2, P([-.35, 1.5, .85], [-.2, 1.5, .7]), P([1.05, 1.42, -.5]), { .5: '“He is at the door.”' }, 0, () => { put('bad', -1.05, -.5, PI / 2, 'proud'); put('heir', 1.1, -.5, -PI / 2, 'proud') }],
+    [4.6, P([.75, 1.6, .35], [.4, 1.66, .2]), P([-.95, 1.55, -.45]), { .5: '“Then I will end it myself.”', 3: o.left + ' left' }, () => { if (at(1.6)) { sfx('draw'); A.bad.sw.visible = true; A.bad.p = 'guard' } }]] : o.level % 2 ? [
     [4, P([-1.3, 1.6, -.1], [-.8, 1.65, -.35]), P([.25, 1.45, -1.9]), { .4: o.left + ' left' }, () => { if (at(.3)) sfx('sand') }, () => put('heir', 1, -2.1, -1.4, 'clasp')],
     [4.4, P([-1.1, 1.75, -3.4], [-.95, 1.7, -3.2]), P([.5, 1.35, .8], [.45, 1.3, 1]), { .6: '“Climb. I will hold.”' }, () => walk('heir', -.6, -.2, -.05, 2.8, .2, 3.1), () => put('heir', -.6, -.2, 0)]] : [
     [4, P([1.7, 1.5, .9], [1.3, 1.55, 1.2]), P([.2, 1.45, 3]), { .4: '“Footsteps, below.”' }, 0, () => put('heir', .1, 2.9, -.3, 'clasp')],
     [4, P([1.2, 1.7, -.2], [.6, 1.6, -.5]), P([0, 1.5, -1.9]), { .4: o.left + ' left' }, () => { if (at(.3)) sfx('sand') }]],
   win: () => [
     [4, P([.2, 1.5, 3.9], [.1, 1.5, 3]), P([0, 1.2, -.6]), { 1.6: '“You came.”' }, () => { walk('hero', -4, -.9, -.24, -.4, .2, 1.7); walk('heir', 1.9, -.5, .24, -.4, .7, 1.7); A.hero.p = A.heir.p = t > 1.55 ? 'hug' : 'idle'; if (t > 1.7) { A.hero.g.rotation.y = PI / 2; A.heir.g.rotation.y = -PI / 2 } }, () => { dawn(1); put('hero', -4, -.9, PI / 2); put('heir', 1.9, -.5, -PI / 2); glass.position.set(-1.5, .47, -2.5); glass.rotation.set(PI / 2, 0, 1); fill(.05); glass.run.visible = false }],
-    [4.2, P([1.5, 1.7, 1.3], [.4, 1.65, 1.7], [-.9, 1.6, 1.3]), P([0, 1.35, -.4]), { .5: 'The hourglass is still.' }],
+    [4.2, P([1.5, 1.7, 1.3], [.4, 1.65, 1.7], [-.9, 1.6, 1.3]), P([0, 1.35, -.4]), { .5: 'The hourglass is still.' }, 0, () => put('mouse', .75, .35, -1.9, 'sit')],
     [7, P([0, 1.8, 3.2], [0, 2, 9], [5, 5, 24], [20, 11, 46]), P([0, 1.3, -.4], [0, 1, 0]), { 2: 'The palace is free.' }]],
   lost: () => [
     [4, P([1, 1.6, -.3], [.55, 1.5, -.75]), P([0, 1.45, -1.9]), { .4: 'The last grain falls.' }, () => { fill(max(0, .02 * (1 - t / 2.8))); if (at(.2)) sfx('sand'); if (at(2.8)) sfx('press') }, () => put('heir', 1.1, -1.2, -2.2, 'clasp')],
@@ -77,7 +81,7 @@ const S = {
 };
 export const THEME = { intro: 'omen', level: 'heir', win: 'joy', lost: 'lost' };
 export function start(name, o) {
-  if (!A) build(); for (const k in A) A[k].g.visible = false; dawn(0); lit = 1; dust.k = 0; glass.visible = true; glass.position.copy(TOP); glass.rotation.set(0, 0, 0); glass.scale.setScalar(1); fill(o.sand); list = S[name](o); n = -1; next(); dt = 0; frame();
+  if (!A) build(); for (const k in A) A[k].g.visible = false; A.bad.sw.visible = false; dawn(0); lit = 1; dust.k = 0; glass.visible = true; glass.position.copy(TOP); glass.rotation.set(0, 0, 0); glass.scale.setScalar(1); fill(o.sand); list = S[name](o); n = -1; next(); dt = 0; frame();
 }
 function next() { const s = list[++n]; t = 0; if (!s) return; s.cam ??= [s[1], s[2]].map(p => p.length > 1 ? new T.CatmullRomCurve3(p) : { getPoint: () => p[0] }); s[5]?.() }
 export const caption = () => { let c = ''; for (const k of Object.keys(list[n][3]).sort((a, b) => a - b)) if (t >= k) c = list[n][3][k]; return c };
