@@ -13,28 +13,32 @@ const limb = (r, l, m, p, x, y, z) => { const j = new T.Group(), c = new T.Mesh(
 const put = (p, geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); p.add(o); return o };
 export class Actor {
   constructor(kind) {
-    const w = this.kind = kind, W = w === 'warden', g = this.g = new T.Group(), hip = this.hip = new T.Group(), tor = this.tor = new T.Group(), hd = this.hd = new T.Group();
+    const w = this.kind = kind, W = w === 'guard', g = this.g = new T.Group(), hip = this.hip = new T.Group(), tor = this.tor = new T.Group(), hd = this.hd = new T.Group();
     g.add(hip); hip.add(tor); tor.add(hd); hd.position.y = .56;
-    const coat = mat(W ? 0xa8573a : 0x1f6f73), dark = mat(W ? 0x3b4548 : 0x3a3f52), skin = mat(W ? 0xc08a45 : 0xb9784f, W ? { metalness: .6, roughness: .35 } : {}), boot = mat(W ? 0x6d4030 : 0x5a3626), cop = mat(W ? 0xc08a45 : 0xd9622b, W ? { metalness: .6, roughness: .35 } : {});
-    const S = T.SphereGeometry, C = T.CylinderGeometry, sx = W ? .3 : .2, k = W ? 1.35 : 1;
-    this.la = limb(.055 * k, .3, coat, tor, sx, .45, 0); this.lf = limb(.045 * k, .28, W ? cop : skin, this.la, 0, -.28, 0);
-    this.ra = limb(.055 * k, .3, coat, tor, -sx, .45, 0); this.rf = limb(.045 * k, .28, W ? cop : skin, this.ra, 0, -.28, 0);
-    this.lt = limb(.08 * k, .43, dark, hip, .1 * k, 0, 0); this.ls = limb(.06 * k, .42, boot, this.lt, 0, -.42, 0);
-    this.rt = limb(.08 * k, .43, dark, hip, -.1 * k, 0, 0); this.rs = limb(.06 * k, .42, boot, this.rt, 0, -.42, 0);
-    for (const s of [this.ls, this.rs]) put(s, new T.BoxGeometry(.11 * k, .08, .24 * k), boot, 0, -.42, .05);
+    const gold = mat(0xd9a93a, { metalness: .5, roughness: .4 }), red = mat(0xb3182a), coat = W ? red : mat(0xe0962a), dark = mat(W ? 0x5e1220 : 0x2b3566), skin = mat(W ? 0xa8704a : 0xb9784f), boot = mat(W ? 0x33222a : 0x5a3626), ink = mat(0x1d1a24);
+    const S = T.SphereGeometry, C = T.CylinderGeometry, sx = W ? .3 : .2, k = W ? 1.3 : 1;
+    this.la = limb(.07 * k, .3, coat, tor, sx, .45, 0); this.lf = limb(.045 * k, .28, W ? gold : skin, this.la, 0, -.28, 0);
+    this.ra = limb(.07 * k, .3, coat, tor, -sx, .45, 0); this.rf = limb(.045 * k, .28, W ? gold : skin, this.ra, 0, -.28, 0);
+    this.lt = limb(.1 * k, .43, dark, hip, .1 * k, 0, 0); this.ls = limb(.088 * k, .36, dark, this.lt, 0, -.4, 0);
+    this.rt = limb(.1 * k, .43, dark, hip, -.1 * k, 0, 0); this.rs = limb(.088 * k, .36, dark, this.rt, 0, -.4, 0);
+    for (const s of [this.ls, this.rs]) { put(s, new C(.05 * k, .055 * k, .12, 10), W ? gold : boot, 0, -.38, 0); put(s, new T.BoxGeometry(.11 * k, .08, .24 * k), boot, 0, -.44, .05) }
     if (W) {
-      put(tor, new T.LatheGeometry([[.2, -.05], [.33, .1], [.36, .32], [.24, .54], [.1, .58]].map(a => new T.Vector2(...a)), 18), coat, 0, 0, 0); put(tor, new T.TorusGeometry(.345, .025, 6, 24), cop, 0, .14, 0, Math.PI / 2);
-      this.core = mat(0xffb060, { emissive: 0xff6a1a, emissiveIntensity: 2 }); put(tor, new T.CircleGeometry(.12, 16), this.core, 0, .3, .37, -.05); for (let i = -1; i < 2; i++) put(tor, new T.BoxGeometry(.02, .26, .02), cop, i * .07, .3, .385);
-      put(hd, new C(.13, .17, .28, 8), cop, 0, .14, 0); put(hd, new C(.02, .15, .12, 8), coat, 0, .34, 0); put(hd, new T.BoxGeometry(.2, .035, .04), this.core, 0, .16, .145); for (const s of [1, -1]) put(tor, new S(.13, 12, 8), coat, s * .33, .47, 0); g.scale.setScalar(1.12);
+      put(tor, new T.LatheGeometry([[.2, -.05], [.27, .1], [.31, .32], [.22, .5], [.1, .57]].map(a => new T.Vector2(...a)), 18), coat, 0, 0, 0).scale.z = .85; put(tor, new T.LatheGeometry([[.29, .2], [.33, .34], [.25, .5], [.12, .57]].map(a => new T.Vector2(...a)), 18), gold, 0, 0, 0).scale.z = .86;
+      put(hip, new C(.24, .34, .34, 14, 1, true), mat(0xb3182a, { side: 2 }), 0, -.12, 0).scale.z = .85; put(hip, new T.TorusGeometry(.235, .035, 6, 20), gold, 0, .05, 0, Math.PI / 2).scale.y = .85;
+      // Ruby flares before a cut
+      this.core = mat(0xff3040, { emissive: 0xff1a1a, emissiveIntensity: 1 }); put(tor, new T.OctahedronGeometry(.055), this.core, 0, .34, .29); put(hd, new T.OctahedronGeometry(.035), this.core, 0, .27, .16);
+      put(hd, new S(.12, 14, 12), skin, 0, .12, 0).scale.y = 1.15; put(hd, new S(.095, 12, 8), ink, 0, .04, .045); put(hd, new T.TorusGeometry(.125, .05, 8, 18), coat, 0, .22, 0, Math.PI / 2); put(hd, new S(.13, 14, 8, 0, 6.3, 0, 1.57), gold, 0, .23, 0); put(hd, new C(.004, .025, .16, 8), gold, 0, .42, 0);
+      for (const s of [1, -1]) { put(hd, new S(.015, 6, 6), ink, s * .045, .135, .112); put(tor, new S(.12, 12, 8), gold, s * .3, .47, 0).scale.y = .8 } g.scale.setScalar(1.12);
     } else {
-      put(tor, new C(.17, .135, .5, 12), coat, 0, .25, 0).scale.z = .72; this.skirt = put(hip, new C(.15, .25, .4, 12, 1, true), mat(0x1f6f73, { side: 2 }), 0, -.13, 0); this.skirt.scale.z = .85; put(hip, new T.TorusGeometry(.155, .025, 6, 18), boot, 0, .05, 0, Math.PI / 2).scale.y = .8;
-      const hair = mat(0xd8b06a); put(hd, new S(.115, 16, 12), skin, 0, .12, 0).scale.y = 1.15; put(hd, new S(.128, 14, 10, 0, 6.3, 0, 1.9), hair, 0, .15, -.02, -.45); put(hd, new S(.115, 12, 10), hair, 0, .07, -.045).scale.y = 1.1; put(hd, new S(.06, 10, 8), hair, 0, .25, -.1); put(hd, new T.TorusGeometry(.04, .014, 6, 14), dark, 0, .215, -.085, 1.1);
-      for (const s of [1, -1]) { put(hd, new T.TorusGeometry(.035, .012, 6, 14), cop, s * .045, .2, .108, -.25); put(hd, new S(.013, 6, 6), dark, s * .042, .12, .108); }
-      put(tor, new T.TorusGeometry(.09, .045, 8, 16), cop, 0, .5, 0, Math.PI / 2); this.scarf = []; let q = tor; for (let i = 0; i < 4; i++) { const j = new T.Group(); j.position.set(i ? 0 : .04, i ? -.15 : .5, i ? 0 : -.1); put(j, new T.BoxGeometry(.11 - i * .012, .16, .02), cop, 0, -.075, 0); q.add(j); q = j; this.scarf.push(j) }
-      const l = this.lantern = put(hip, new C(.045, .055, .12, 8), mat(0xffd9a0, { emissive: 0xff9a3c, emissiveIntensity: 1.6 }), .2, -.12, .02); put(l, new C(.02, .06, .04, 8), cop, 0, .08, 0);
-      this.back = blade(); this.back.position.set(.12, .5, -.17); this.back.rotation.set(0, 0, 2.6); tor.add(this.back);
+      put(tor, new C(.185, .15, .5, 12), coat, 0, .25, 0).scale.z = .74; this.skirt = put(hip, new C(.165, .27, .34, 12, 1, true), mat(0xe0962a, { side: 2 }), 0, -.11, 0); this.skirt.scale.z = .85; put(hip, new C(.17, .17, .11, 14), red, 0, .05, 0).scale.z = .8; put(tor, new T.TorusGeometry(.085, .025, 6, 14), dark, 0, .5, 0, Math.PI / 2);
+      const hair = mat(0x3a2230); put(hd, new S(.115, 16, 12), skin, 0, .12, 0).scale.y = 1.15; put(hd, new S(.128, 14, 10, 0, 6.3, 0, 1.9), hair, 0, .15, -.02, -.45); put(hd, new S(.115, 12, 10), hair, 0, .07, -.045).scale.y = 1.1; put(hd, new T.TorusGeometry(.122, .016, 6, 20), red, 0, .18, -.008, Math.PI / 2 - .12);
+      for (let i = 0; i < 5; i++) put(hd, new S(.042 - i * .004, 8, 6), hair, 0, .02 - i * .062, -.15 - i * .006); put(hd, new S(.026, 8, 6), red, 0, -.29, -.176);
+      for (const s of [1, -1]) put(hd, new S(.013, 6, 6), ink, s * .042, .12, .108);
+      this.scarf = []; let q = hip; for (let i = 0; i < 4; i++) { const j = new T.Group(); j.position.set(i ? 0 : .1, i ? -.13 : .04, i ? 0 : -.15); put(j, new T.BoxGeometry(.1 - i * .01, .14, .02), red, 0, -.065, 0); q.add(j); q = j; this.scarf.push(j) }
+      const l = this.lantern = put(hip, new C(.045, .055, .12, 8), mat(0xffd9a0, { emissive: 0xff9a3c, emissiveIntensity: 1.6 }), .22, -.12, .02); put(l, new C(.02, .06, .04, 8), gold, 0, .08, 0);
+      this.back = blade(); this.back.position.set(.12, .5, -.2); this.back.rotation.set(0, 0, 2.6); tor.add(this.back);
     }
-    this.sw = W ? blade(0xd7a56a, 0xff5a1a, .95) : blade(); this.sw.position.set(0, -.3, .02); this.sw.rotation.x = 2.15; this.rf.add(this.sw);
+    this.sw = blade(W, W ? .95 : .8); this.sw.position.set(0, -.3, .02); this.sw.rotation.x = 2.15; if (W) this.sw.children[0].rotation.y = -Math.PI / 2; this.rf.add(this.sw);
     this.cur = P.idle.slice(); this.ph = 0; this.t = 0; g.traverse(o => { if (o.isMesh) o.frustumCulled = false });
   }
   // s: pose name, v: ground speed, fast: blend rate

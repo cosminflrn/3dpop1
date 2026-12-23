@@ -6,10 +6,10 @@ const $ = s => document.querySelector(s), { sin, cos, abs, min, max, hypot, atan
 const clamp = (v, a, b) => max(a, min(b, v)), wrap = a => atan2(sin(a), cos(a)), V = (x, y, z) => new T.Vector3(x, y, z);
 const touch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const R = new T.WebGLRenderer({ canvas: $('#c'), antialias: !touch, powerPreference: 'high-performance' }), scene = new T.Scene(), cam = new T.PerspectiveCamera(62, 1, .05, 70);
-R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.35; scene.background = new T.Color(0x0a1214); scene.fog = new T.Fog(0x0a1214, 10, 42);
-scene.add(new T.HemisphereLight(0x9cc7c9, 0x4a3226, 1.15));
-const lights = [0, 1, 2, 3].map(() => { const l = new T.PointLight(0xff9a50, 0, 11, 1.6); scene.add(l); return l }), own = new T.PointLight(0xffc890, 5, 7, 1.6); scene.add(own);
-const W = build(scene), G = W.gates, hero = new Actor('ilka'), foe = new Actor('warden'); scene.add(hero.g, foe.g);
+R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.35; scene.background = new T.Color(0); scene.fog = new T.Fog(0, 8, 34);
+scene.add(new T.HemisphereLight(0xb8c9e2, 0x2a3850, 1.7));
+const lights = [0, 1, 2, 3].map(() => { const l = new T.PointLight(0xffdcb8, 0, 9, 1.6); scene.add(l); return l }), own = new T.PointLight(0xe4ecff, 2.6, 7, 1.6); scene.add(own);
+const W = build(scene), G = W.gates, hero = new Actor('hero'), foe = new Actor('guard'); scene.add(hero.g, foe.g);
 const blob = () => { const m = new T.Mesh(new T.PlaneGeometry(1.1, 1.1), new T.MeshBasicMaterial({ map: glow, color: 0, transparent: true, opacity: .6, depthWrite: false })); m.rotation.x = -PI / 2; scene.add(m); return m }, sh = blob(), fsh = blob();
 const arc = new T.Mesh(new T.RingGeometry(.75, 1.25, 24, 1, -.2, 2.2), new T.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: 0, side: 2, depthWrite: false, blending: T.AdditiveBlending })); scene.add(arc);
 const NP = 90, pp = new Float32Array(NP * 3), pv = [], pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(pp, 3)); for (let i = 0; i < NP; i++) { pv.push({ x: 0, y: 0, z: 0, l: 0 }); pp[i * 3 + 1] = -50 }
@@ -69,7 +69,7 @@ const foeNear = () => !E.dead && E.st !== 'idle' && abs(E.p.y - H.p.y) < 1 && hy
 
 function stepHero(dt) {
   const p = H.p, v = H.v; H.t += dt; H.inv -= dt; H.slash -= dt; H.parry -= dt; H.stun -= dt; H.take -= dt; const used = k => tap[k] > 0 && (tap[k] = 0, true);
-  if (H.st === 'dead') { v.y -= 18 * dt; const g = W.ground(p.x, p.y + .1, p.z, .2); p.y = max(g, p.y + v.y * dt); if (H.t > 1.7) { state = 'over'; menu('Ember out', H.why, 'Try again') } return H.pose = 'dead' }
+  if (H.st === 'dead') { v.y -= 18 * dt; const g = W.ground(p.x, p.y + .1, p.z, .2); p.y = max(g, p.y + v.y * dt); if (H.t > 1.7) { state = 'over'; menu('You fell', H.why, 'Try again') } return H.pose = 'dead' }
   if (H.st === 'climb') { const k = min(1, H.t / .62), l = H.l, a = min(1, k * 1.6), b = max(0, k * 2 - 1); p.set(H.from.x + (l.px - H.from.x) * b, H.from.y + (l.y - H.from.y) * a, H.from.z + (l.pz - H.from.z) * b); H.pose = 'climb'; if (k === 1) { H.st = 'run'; H.top = p.y } return }
   let mx = I.x, mz = I.y; const mag = min(1, hypot(mx, mz)), f = [sin(cy), cos(cy)], wx = f[0] * mz - f[1] * mx, wz = f[1] * mz + f[0] * mx;
   if (H.st === 'hang') {
@@ -105,7 +105,7 @@ function stepHero(dt) {
 }
 function grabItem(i) {
   i.got = true; H.take = .7; H.v.set(0, 0, 0);
-  if (i.k === 'sword') { H.sword = true; H.armed = true; H.calm = 0; sfx('blade'); hint('sw', 'Blade found. F: slash, Q: parry', 'Blade found. Sword + Parry', 5); burst(i.x, i.y + 1.2, i.z, 24) } else { sfx('drink'); if (i.k === 'heal') { H.hp = min(3, H.hp + 1); setTimeout(() => sfx('heal'), 350); hint('h', 'Warmth returns') } else { setTimeout(() => sfx('bad'), 350); hint('b', 'Bitter!'); H.inv = 0; hurt(1, 'Bitter draught.') } }
+  if (i.k === 'sword') { H.sword = true; H.armed = true; H.calm = 0; sfx('blade'); hint('sw', 'Blade found. F: slash, Q: parry', 'Blade found. Sword + Parry', 5); burst(i.x, i.y + 1.2, i.z, 24) } else { sfx('drink'); if (i.k === 'heal') { H.hp = min(3, H.hp + 1); setTimeout(() => sfx('heal'), 350); hint('h', 'Strength returns') } else { setTimeout(() => sfx('bad'), 350); hint('b', 'Bitter!'); H.inv = 0; hurt(1, 'Bitter draught.') } }
 }
 function strikeFoe(d) {
   if (E.st === 'guard' && rnd() < .38) { sfx('clash'); burst(H.p.x + d.x / 2, H.p.y + 1.2, H.p.z + d.z / 2, 10, 3); E.st = 'block'; E.t = 0; return }
@@ -116,13 +116,13 @@ function stepFoe(dt) {
   E.t += dt; const p = E.p, dx = H.p.x - p.x, dz = H.p.z - p.z, L = hypot(dx, dz), inside = H.p.y > 3.5 && H.p.x > 35.5 && H.p.z > 3.5 && H.p.z < 18.5, go = s => { p.x = clamp(p.x + dx / L * s * dt, 36.6, 45.4); p.z = clamp(p.z + dz / L * s * dt, 4.6, 17.4); E.v = abs(s) }; E.v = 0; let pose = 'idle';
   if (E.dead) { pose = 'dead'; if (E.t > 3) foe.g.visible = false; else if (E.t > 1.6) p.y -= dt * .6 } else {
     if (E.st !== 'idle' && E.st !== 'dead') E.yaw += wrap(atan2(dx, dz) - E.yaw) * min(1, dt * 8); if (H.st === 'dead' || !inside) { if (E.st !== 'idle') { E.st = 'idle'; A.music(H.st === 'dead' ? '' : 'play') } }
-    else if (E.st === 'idle') { E.st = 'guard'; E.t = 0; E.cool = 1.1; sfx('clash'); A.music('fight'); H.sword ? hint('f', 'Warden! F: slash, Q: parry', 'Warden! Slash or parry') : hint('n', 'No blade. Look past the west pit.', '', 5) }
+    else if (E.st === 'idle') { E.st = 'guard'; E.t = 0; E.cool = 1.1; sfx('clash'); A.music('fight'); H.sword ? hint('f', 'Guard! F: slash, Q: parry', 'Guard! Slash or parry') : hint('n', 'No blade. Look past the west pit.', '', 5) }
     pose = E.st === 'idle' ? 'idle' : 'guard';
     if (E.st === 'guard') { E.cool -= dt; if (L > 2) go(2.1); else if (L < 1.5) go(-1.6); if (L < 2.3 && E.cool <= 0) { E.st = 'wind'; E.t = 0 } } else if (E.st === 'wind') { pose = 'wind'; if (L > 1.7) go(1.4); if (E.t > .52) { E.st = 'cut'; E.t = 0; E.done = false; sfx('swing') } }
-    else if (E.st === 'cut') { pose = 'slash'; if (!E.done && E.t > .1) { E.done = true; if (L < 2.35 && abs(H.p.y - p.y) < 1) { if (H.parry > 0 && H.armed) { sfx('clash'); burst((H.p.x + p.x) / 2, p.y + 1.3, (H.p.z + p.z) / 2, 14, 3); E.st = 'stagger'; E.t = -.45; E.push = 1; H.parry = 0; shake = .08 } else hurt(1, 'The warden stands.', { x: dx / L * 6, z: dz / L * 6 }) } } if (E.st === 'cut' && E.t > .45) { E.st = 'guard'; E.cool = .7 + rnd() } }
+    else if (E.st === 'cut') { pose = 'slash'; if (!E.done && E.t > .1) { E.done = true; if (L < 2.35 && abs(H.p.y - p.y) < 1) { if (H.parry > 0 && H.armed) { sfx('clash'); burst((H.p.x + p.x) / 2, p.y + 1.3, (H.p.z + p.z) / 2, 14, 3); E.st = 'stagger'; E.t = -.45; E.push = 1; H.parry = 0; shake = .08 } else hurt(1, 'Cut down by a guard.', { x: dx / L * 6, z: dz / L * 6 }) } } if (E.st === 'cut' && E.t > .45) { E.st = 'guard'; E.cool = .7 + rnd() } }
     else if (E.st === 'block') { pose = 'parry'; if (E.t > .3) { E.st = rnd() < .5 ? 'wind' : 'guard'; E.t = 0; E.cool = .5 } } else if (E.st === 'stagger') { pose = 'hurt'; if (E.push > 0) { go(-E.push); E.push -= dt * 8 } if (E.t > .45) { E.st = 'guard'; E.cool = .35 + rnd() * .6 } }
   }
-  foe.g.position.copy(p); foe.g.rotation.y = E.yaw; foe.core.emissiveIntensity = E.dead ? max(0, 2 - E.t * 2) : E.st === 'wind' ? 6 : 2; foe.pose(pose, E.v, dt, E.st === 'cut' ? 26 : 11);
+  foe.g.position.copy(p); foe.g.rotation.y = E.yaw; foe.core.emissiveIntensity = E.dead ? max(0, 1 - E.t) : E.st === 'wind' ? 7 : 1; foe.pose(pose, E.v, dt, E.st === 'cut' ? 26 : 11);
 }
 function stepWorld(dt) {
   const p = H.p, on = (o, y) => abs(p.x - o.x) < 1 && abs(p.z - o.z) < 1 && abs(p.y - y) < .12, grounded = H.st === 'run';
@@ -145,14 +145,14 @@ function camera(dt) {
 }
 function tick(dt) {
   if (state === 'play') {
-    time -= dt; spent += dt; for (const k in tap) tap[k] -= dt; stepHero(dt); if (state === 'play') { stepWorld(dt); if (time <= 0) { time = 0; H.why = 'The furnaces relit.'; state = 'over'; A.music(''); sfx('die'); menu('Time out', H.why, 'Start over') } }
+    time -= dt; spent += dt; for (const k in tap) tap[k] -= dt; stepHero(dt); if (state === 'play') { stepWorld(dt); if (time <= 0) { time = 0; H.why = 'The hourglass ran out.'; state = 'over'; A.music(''); sfx('die'); menu('Time out', H.why, 'Start over') } }
     stepFoe(dt); hintT -= dt; if (hintT <= 0) $('#hint').classList.remove('on');
   }
   if (state === 'title') { const t = performance.now() / 9000; H.p.set(at(4) + 1, 0, at(8)); H.yaw = .6; cy = t % (2 * PI); cp = .18; H.pose = 'idle' }
   if (state !== 'pause') { hero.g.position.copy(H.p); hero.g.rotation.y = H.yaw; hero.pose(H.pose, H.st === 'run' && state === 'play' ? hypot(H.v.x, H.v.z) : H.st === 'air' ? 4 : 0, dt, H.pose === 'slash' ? 28 : H.pose === 'parry' ? 24 : 13); hero.sw.visible = !!H.armed; hero.back.visible = !!H.sword && !H.armed }
   camera(dt); arc.material.opacity = max(0, arc.material.opacity - dt * 4);
   if ((lamT -= dt) < 0) { lamT = .25; for (const l of W.lamps) l.b.visible = l.p.distanceTo(cam.position) > 1; W.lamps.sort((a, b) => a.p.distanceToSquared(H.p) - b.p.distanceToSquared(H.p)) }
-  const n = performance.now() / 1000; lights.forEach((l, i) => { const L = W.lamps[i]; l.position.copy(L.p); l.intensity = clamp(16 - L.p.distanceTo(H.p), 0, 9) * 2.6 * (.9 + .1 * sin(n * 9 + L.i * 2) * sin(n * 5.3 + L.i)) }); own.position.set(H.p.x + sin(H.yaw) * .5, H.p.y + 1.4, H.p.z + cos(H.yaw) * .5);
+  const n = performance.now() / 1000; for (const l of W.lamps) { l.b.material = W.flames[(n * 9 + l.i * 1.7 | 0) % 4]; l.s.material.opacity = .36 + .08 * sin(n * 11 + l.i * 2) * sin(n * 6.1 + l.i) } lights.forEach((l, i) => { const L = W.lamps[i]; l.position.copy(L.p); l.intensity = clamp(16 - L.p.distanceTo(H.p), 0, 9) * 1.7 * (.86 + .14 * sin(n * 9 + L.i * 2) * sin(n * 5.3 + L.i)) }); own.position.set(H.p.x + sin(H.yaw) * .5, H.p.y + 1.4, H.p.z + cos(H.yaw) * .5);
   for (const [s, q] of [[sh, H.p], [fsh, E.p]]) { const g = W.ground(q.x, q.y + .1, q.z, .1); s.position.set(q.x, g + .03, q.z); s.material.opacity = clamp(.65 - (q.y - g) * .15, 0, .65) } fsh.visible = foe.g.visible;
   if (rnd() < dt * 9) { const i = pi = (pi + 1) % NP; pp.set([H.p.x + rnd() * 10 - 5, H.p.y + rnd() * 2, H.p.z + rnd() * 10 - 5], i * 3); pv[i] = { x: rnd() * .3 - .15, y: .3, z: rnd() * .3 - .15, l: 4, g: 0 } }
   for (let i = 0; i < NP; i++) { const q = pv[i]; if ((q.l -= dt) <= 0) { pp[i * 3 + 1] = -50; continue } q.y -= (q.g || 0) * dt; pp[i * 3] += q.x * dt; pp[i * 3 + 1] += q.y * dt; pp[i * 3 + 2] += q.z * dt } pg.attributes.position.needsUpdate = true;

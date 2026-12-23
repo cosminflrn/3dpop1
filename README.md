@@ -1,5 +1,5 @@
-# Underkiln
-Original third-person 3D platformer for the browser. Climb out of a buried kiln-city in 60 minutes.
+# 3DPoP1
+Third-person 3D palace platformer for the browser. The Vizier has seized the throne and locked the Royal Heir in the tower. You have 60 minutes.
 
 **Play:** https://cosminflrn.github.io/3dpop1/
 

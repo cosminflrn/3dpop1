@@ -1,5 +1,5 @@
 let C, M, N, mode = '', step = 0, next = 0;
-let muted = false; try { muted = localStorage.uk_mute === '1' } catch {}
+let muted = false; try { muted = localStorage.pop_mute === '1' } catch {}
 const hz = m => 440 * 2 ** ((m - 69) / 12);
 const env = (g, t, v, d, a = .005) => { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d) };
 function tone(f, t, d, v = .2, type = 'sine', to, a) {
@@ -11,8 +11,8 @@ function noise(t, d, f, v = .2, q = 1, type = 'bandpass', to) {
   b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); if (to) b.frequency.exponentialRampToValueAtTime(to, t + d);
   env(g, t, v, d); s.connect(b).connect(g).connect(M); s.start(t, Math.random()); s.stop(t + d + .1);
 }
-// Fired-clay chime voice
-const clay = (m, t, v = .16) => { const f = hz(m); tone(f, t, .9, v); tone(f * 3.93, t, .18, v * .35); tone(f * 9.1, t, .05, v * .15) };
+// Chime voice
+const chime = (m, t, v = .16) => { const f = hz(m); tone(f, t, .9, v); tone(f * 3.93, t, .18, v * .35); tone(f * 9.1, t, .05, v * .15) };
 const bass = (m, t, v = .13) => { tone(hz(m), t, .55, v, 'triangle'); tone(hz(m - 12), t, .7, v * .7) };
 // Original themes: [midi, eighths]; 7/8 title, 6/8 ambience, 5/8 duel
 const T = {
@@ -31,14 +31,14 @@ function tick() {
   if (next < C.currentTime) next = C.currentTime + .05;
   while (next < C.currentTime + .3) {
     const n = seq[step % seq.length], beat = step % s.bar, b = s.l[(step / s.bar | 0) % s.l.length];
-    if (n) { clay(n, next, .15 * q); if (mode === 'title') clay(n - 12, next, .05) }
+    if (n) { chime(n, next, .15 * q); if (mode === 'title') chime(n - 12, next, .05) }
     if (b && (!beat || (mode !== 'play' && beat === 3))) bass(b + (beat ? 7 : 0), next, .14 * q);
     if (mode === 'title' && beat % 2 === 1) noise(next, .03, 5200, .025, 3);
     if (mode === 'fight' && (!beat || beat === 3)) noise(next, .09, 140, .3, 1, 'lowpass');
     next += s.b; step++;
   }
 }
-const run = (a, d, v = .16) => a.forEach((m, i) => clay(m, C.currentTime + .02 + i * d, v));
+const run = (a, d, v = .16) => a.forEach((m, i) => chime(m, C.currentTime + .02 + i * d, v));
 const S = {
   step: t => noise(t, .05, 500 + Math.random() * 300, .1, 1.5),
   jump: t => noise(t, .14, 500, .08, 1, 'bandpass', 1300),
@@ -74,4 +74,4 @@ export function wake() {
 }
 export const hush = h => { if (C) h ? C.suspend() : C.resume() };
 export const isMuted = () => muted;
-export function toggleMute() { muted = !muted; try { localStorage.uk_mute = muted ? '1' : '0' } catch {} if (C) M.gain.value = muted ? 0 : .8; return muted }
+export function toggleMute() { muted = !muted; try { localStorage.pop_mute = muted ? '1' : '0' } catch {} if (C) M.gain.value = muted ? 0 : .8; return muted }
