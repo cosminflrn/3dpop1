@@ -1,0 +1,23 @@
+:root{--em:#ff7a35;--clay:#c9714a;--ink:#0c1416;--ash:#dfe6e0;--glaze:#5fb3ad}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+[hidden]{display:none!important}
+html,body{position:fixed;inset:0;overflow:hidden;background:var(--ink);color:var(--ash);font:16px/1.4 "Trebuchet MS","Segoe UI",Roboto,sans-serif;touch-action:none;overscroll-behavior:none}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:absolute;inset:0;pointer-events:none;padding:calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 12px calc(16px + env(safe-area-inset-left))}
+#hp,#ehp{display:flex;gap:6px}#ehp{position:absolute;left:50%;transform:translateX(-50%);top:calc(48px + env(safe-area-inset-top))}
+#hp i,#ehp i{width:20px;height:26px;background:#e5281e;clip-path:path("M10 0c2 8 10 10 10 17a10 9 0 0 1-20 0c0-4 3-6 4-10 2 2 4 1 6-7z")}#hp i.x,#ehp i.x{background:#ffffff2e}#ehp i{background:#e0a24a}
+#time{position:absolute;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);font-size:22px;font-variant-numeric:tabular-nums;letter-spacing:.06em;text-shadow:0 1px 4px #000}
+#hint{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);padding:6px 14px;background:#0c1416c4;border-left:3px solid var(--em);opacity:0;transition:opacity .25s;text-align:center;max-width:80vw}#hint.on{opacity:1}
+#bar{position:absolute;z-index:3;right:calc(12px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px}#bar button{width:42px;height:42px;font-size:17px;background:#0c1416a8;color:var(--ash);border:1px solid #ffffff38;border-radius:10px}#mute.off{color:#ffffff55;text-decoration:line-through}
+#flash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(transparent 40%,#d2200f);opacity:0}
+#menu{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px;padding:24px max(7vw,24px);overflow:hidden;background:linear-gradient(90deg,#0c1416ee 0,#0c1416b0 45%,#0c141620)}
+#menu h1{font:400 clamp(44px,10vmin,104px)/1 Georgia,"Noto Serif",serif;letter-spacing:-.02em;color:#ffe2bd;text-shadow:0 0 28px #ff6a2a8c}
+#menu button{font:inherit;font-size:18px;padding:11px 26px;border:0;border-radius:10px;background:var(--em);color:#1c0c04;cursor:pointer}#menu #again{background:#ffffff22;color:var(--ash)}
+button:focus-visible{outline:2px solid var(--glaze);outline-offset:3px}
+#keys{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:14px;opacity:.85}#keys dt{color:var(--glaze)}#keys dd{margin:0}
+#stick{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid #ffffff3d;background:#0c141640;left:calc(26px + env(safe-area-inset-left));bottom:calc(26px + env(safe-area-inset-bottom));pointer-events:none}#stick i{position:absolute;left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:#ff7a3599}
+#touch>button{position:absolute;width:68px;height:68px;border-radius:50%;border:2px solid #ffffff4d;background:#0c141680;color:var(--ash);font:13px/1.1 inherit;font-family:inherit;touch-action:none}#touch button.on{background:#ff7a35b0}#touch small{font-size:9px;opacity:.8}
+[data-b=jump]{right:calc(18px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom))}[data-b=climb]{right:calc(94px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom))}[data-b=sword]{right:calc(18px + env(safe-area-inset-right));bottom:calc(96px + env(safe-area-inset-bottom))}[data-b=parry]{right:calc(94px + env(safe-area-inset-right));bottom:calc(96px + env(safe-area-inset-bottom))}[data-b=crouch]{right:calc(170px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom))}
+@media(max-height:420px){#keys{font-size:12px;line-height:1.25}#menu{gap:8px}#menu button{padding:7px 20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(orientation:portrait){#hint{bottom:30%}}
