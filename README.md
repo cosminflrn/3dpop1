@@ -14,5 +14,6 @@ Third-person 3D palace platformer for the browser. The Vizier has seized the thr
 | Draw, slash / parry | LMB / RMB | Sword / Parry |
 | Sheathe | R | Hold Sword |
 | Mute / pause | M / Esc | Top-right buttons |
+| Skip scene | Enter / click | Skip |
 
 Local: `python -m http.server`

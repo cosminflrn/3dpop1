@@ -2,6 +2,7 @@ import * as T from 'three';
 import { build, at, cell, glow } from './world.js';
 import { Actor } from './actor.js';
 import * as A from './audio.js';
+import * as Cine from './cine.js';
 const $ = s => document.querySelector(s), { sin, cos, abs, min, max, hypot, atan2, PI, random: rnd } = Math, sfx = A.sfx;
 const clamp = (v, a, b) => max(a, min(b, v)), wrap = a => atan2(sin(a), cos(a)), V = (x, y, z) => new T.Vector3(x, y, z);
 const touch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
@@ -16,9 +17,9 @@ const NP = 90, pp = new Float32Array(NP * 3), pv = [], pg = new T.BufferGeometry
 const pts = new T.Points(pg, new T.PointsMaterial({ map: glow, color: 0xff9a50, size: .13, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); pts.frustumCulled = false; scene.add(pts); let pi = 0;
 const burst = (x, y, z, n, s = 2) => { while (n--) { const i = pi = (pi + 1) % NP; pp.set([x, y, z], i * 3); pv[i] = { x: (rnd() - .5) * s, y: rnd() * s, z: (rnd() - .5) * s, l: .5 + rnd() * .5, g: 5 } } };
 
-const REACH = 2.45, HANG = 1.85, r = .3, FULL = 3600, SHAKE = .35, HOLD = .12;
+const LAST = 2, REACH = 2.45, HANG = 1.85, r = .3, FULL = 3600, SHAKE = .35, HOLD = .12;
 const H = { p: V(3, 4, 5), v: V(0, 0, 0) }, E = { p: V(at(20), 4, at(4)) };
-let state = 'title', time = FULL, cy = PI / 2, cp = .28, cd = 4, spent = 0, cpt = [2, 2, PI / 2], shake = 0, grabs = 0, pausedAt = 0, hintT = 0, hintKey = '', lamT = 0, uiHp = '', drag = 0;
+let state = 'title', level = 1, after = null, cutT = 0, time = FULL, cy = PI / 2, cp = .28, cd = 4, spent = 0, cpt = [2, 2, PI / 2], shake = 0, grabs = 0, pausedAt = 0, hintT = 0, hintKey = '', lamT = 0, uiHp = '', drag = 0;
 const I = { x: 0, y: 0, step: false, crouch: false }, keys = {}, tap = {}, press = k => tap[k] = .16;
 const hint = (k, a, b, d = 3.5) => { if (k === hintKey && hintT > 0) return; hintKey = k; hintT = d; $('#hint').textContent = touch && b ? b : a; $('#hint').classList.add('on') };
 
@@ -31,10 +32,17 @@ function reset(full) {
   G.run.up = false; Object.assign(E, { hp: 3, st: 'idle', t: 0, yaw: PI, cool: 1, v: 0 }); E.p.set(at(20), 4, at(4)); foe.g.visible = !E.dead;
 }
 function menu(title, msg, go, again) { $('#menu').hidden = false; $('#menu h1').textContent = title; $('#msg').textContent = msg; $('#go').textContent = go; $('#again').hidden = !again; $('#pause').hidden = true; $('#touch').hidden = true; document.exitPointerLock?.(); $('#keys').hidden = !(state === 'title' || state === 'pause') }
+// Cutscene, then done(). Preview: #level, #win, #lost
+function cut(name, done) {
+  A.wake(); state = 'cut'; after = done; cutT = 0; for (const k of ['#menu', '#hud', '#touch', '#pause']) $(k).hidden = true; $('#cut').hidden = false; $('#cap').textContent = ''; A.music(Cine.THEME[name]); Cine.start(name, { level, left: clock(), sand: name === 'intro' ? 1 : time / FULL });
+}
+const endCut = () => { const f = after; if (!f) return; after = null; $('#cut').hidden = true; f() }, skip = () => { if (state === 'cut' && cutT > .6) endCut() };
+const full = () => { if (touch) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape')).catch(() => { }); else lock() };
+const begin = () => { if (state === 'title') { const q = location.hash.slice(1); full(); cut(Cine.THEME[q] ? q : 'intro', play) } else play() };
 function play() {
-  A.wake(); if (state !== 'pause') { if (state === 'title' || state === 'win' || time <= 0) reset(true); else reset() }
+  A.wake(); if (state !== 'pause') { if (state === 'title' || state === 'cut' || state === 'win' || time <= 0) reset(true); else reset() }
   state = 'play'; $('#menu').hidden = true; $('#hud').hidden = $('#pause').hidden = false; $('#touch').hidden = !touch; Object.keys(tap).forEach(k => tap[k] = 0); A.music('play');
-  if (touch) { document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape')).catch(() => { }) } else lock();
+  if (!document.fullscreenElement || !touch) full();
 }
 const lock = () => { try { $('#c').requestPointerLock()?.catch?.(() => { }) } catch { } };
 const pause = () => { if (state === 'play') { state = 'pause'; pausedAt = performance.now(); menu('Paused', clock() + ' left', 'Resume', true) } };
@@ -137,7 +145,7 @@ function stepWorld(dt) {
   const X = p.x / 2 | 0, Z = p.z / 2 | 0, z = (a, b, c, d) => grounded && X >= a && X <= c && Z >= b && Z <= d;
   if (z(1, 1, 3, 3) && spent < 6) hint('1', 'WASD: run. Mouse: look. Space: jump', 'Left: run. Right: look', 5); if (z(4, 4, 4, 4)) hint('2', 'Hold Shift: step past spikes', 'Hold Use: step past spikes'); if (z(7, 7, 8, 7)) hint('3', 'Presses. Time it.'); if (z(2, 8, 2, 9) && !H.sword) hint('4', 'Run + Space: leap', 'Run + Jump: leap'); if (z(15, 8, 15, 8)) hint('5', 'Gate is closing. Run south!'); if (z(13, 14, 16, 16)) hint('6', 'Space: jump, grab. W: climb', 'Jump: grab. Stick up: climb'); if (z(10, 1, 12, 3) && G.door.o < .1) hint('7', 'The last plate is west.');
   if (z(1, 13, 3, 15) && H.sword) cpt = [2, 14, PI]; if (z(2, 6, 7, 9) && cpt[0] === 2 && cpt[1] === 2) cpt = [5, 8, PI / 2]; if (z(13, 14, 16, 16)) cpt = [14, 15, PI / 2]; if (z(10, 1, 13, 3)) cpt = [12, 2, -PI / 2];
-  if (z(11, 0, 11, 0) && p.z < 1.7) { state = 'win'; A.music(''); sfx('win'); menu('Level 1 clear', clock() + ' left', 'Play again') }
+  if (z(11, 0, 11, 0) && p.z < 1.7) { sfx('win'); const end = level >= LAST; cut(end ? 'win' : 'level', () => { state = 'win'; A.music(''); menu(end ? 'Reunited' : `Level ${level} clear`, clock() + ' left', 'Play again') }) }
 }
 function camera(dt) {
   if (H.armed && foeNear() && drag <= 0) cy += wrap(atan2(E.p.x - H.p.x, E.p.z - H.p.z) + .35 - cy) * min(1, dt * 3); if (H.st === 'hang' && drag <= 0) cy += wrap(H.yaw + .4 - cy) * min(1, dt * 5); drag -= dt;
@@ -146,9 +154,10 @@ function camera(dt) {
   camera.t = camera.t && camera.t.distanceTo(t) < 4 ? camera.t.lerp(t, min(1, dt * 18)) : t.clone(); cam.position.copy(camera.t).addScaledVector(D, cd); shake = max(0, shake - dt); cam.position.y += (rnd() - .5) * shake * .3; cam.lookAt(camera.t); hero.g.visible = cd > .75;
 }
 function tick(dt) {
+  if (state === 'cut') { cutT += dt; if (Cine.step(dt)) return endCut(); const c = Cine.caption(); if ($('#cap').textContent !== c) $('#cap').textContent = c; $('#cut').style.background = `rgba(0,0,0,${Cine.fade()})`; return }
   if (state === 'play') {
-    time -= dt; spent += dt; for (const k in tap) tap[k] -= dt; stepHero(dt); if (state === 'play') { stepWorld(dt); if (time <= 0) { time = 0; H.why = 'The hourglass ran out.'; state = 'over'; A.music(''); sfx('die'); menu('Time out', H.why, 'Start over') } }
-    stepFoe(dt); hintT -= dt; if (hintT <= 0) $('#hint').classList.remove('on');
+    time -= dt; spent += dt; for (const k in tap) tap[k] -= dt; stepHero(dt); if (state === 'play') { stepWorld(dt); if (time <= 0) { time = 0; H.why = 'The hourglass ran out.'; cut('lost', () => { state = 'over'; A.music(''); menu('Time out', H.why, 'Start over') }) } }
+    if (state === 'cut') return; stepFoe(dt); hintT -= dt; if (hintT <= 0) $('#hint').classList.remove('on');
   }
   if (state === 'title') { const t = performance.now() / 9000; H.p.set(at(4) + 1, 0, at(8)); H.yaw = .6; cy = t % (2 * PI); cp = .18; H.pose = 'idle' }
   if (state !== 'pause') { hero.g.position.copy(H.p); hero.g.rotation.y = H.yaw; hero.pose(H.pose, H.st === 'run' && state === 'play' ? hypot(H.v.x, H.v.z) : H.st === 'air' ? 4 : 0, dt, H.pose === 'slash' ? 28 : H.pose === 'parry' ? 24 : 13); hero.sw.visible = !!H.armed; hero.back.visible = !!H.sword && !H.armed }
@@ -162,14 +171,14 @@ function tick(dt) {
 }
 // Input
 const KEY = { Space: 'jump', KeyE: 'use', KeyR: 'sheath' }, axes = () => { if (touch && !Object.values(keys).some(Boolean)) return; const k = (a, b) => (keys[a] || keys[b]) ? 1 : 0; let x = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft'), y = k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown'), m = hypot(x, y) || 1; I.x = x / m; I.y = y / m; I.step = !!(keys.ShiftLeft || keys.ShiftRight); I.crouch = !!keys.KeyC };
-addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (/Space|Arrow/.test(e.code) && e.target.tagName !== 'BUTTON') e.preventDefault(); if (e.repeat) return; keys[e.code] = true; if (state === 'play' && KEY[e.code]) press(KEY[e.code]); if (e.code === 'KeyM') mute(); if (e.code === 'Escape') { if (state === 'play') pause(); else if (state === 'pause' && performance.now() - pausedAt > 250) play() } if (e.code === 'Enter' && state !== 'play' && state !== 'pause' && e.target.tagName !== 'BUTTON') play(); axes() });
+addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (state === 'cut') { if (/Space|Enter|Escape/.test(e.code)) { e.preventDefault(); if (!e.repeat) skip() } else if (e.code === 'KeyM' && !e.repeat) mute(); return } if (/Space|Arrow/.test(e.code) && e.target.tagName !== 'BUTTON') e.preventDefault(); if (e.repeat) return; keys[e.code] = true; if (state === 'play' && KEY[e.code]) press(KEY[e.code]); if (e.code === 'KeyM') mute(); if (e.code === 'Escape') { if (state === 'play') pause(); else if (state === 'pause' && performance.now() - pausedAt > 250) play() } if (e.code === 'Enter' && state !== 'play' && state !== 'pause' && e.target.tagName !== 'BUTTON') begin(); axes() });
 addEventListener('keyup', e => { keys[e.code] = false; axes(); if (!Object.values(keys).some(Boolean)) I.x = I.y = 0 });
 const calm = () => { for (const k in keys) keys[k] = false; I.x = I.y = 0; I.step = I.crouch = false }; addEventListener('blur', calm);
 document.addEventListener('visibilitychange', () => { A.hush(document.hidden); if (document.hidden) { calm(); pause() } });
-let locked = false; document.addEventListener('pointerlockchange', () => { const l = !!document.pointerLockElement; if (locked && !l) pause(); locked = l });
+let locked = false; document.addEventListener('pointerlockchange', () => { const l = !!document.pointerLockElement; if (locked && !l) state === 'cut' ? skip() : pause(); locked = l });
 const look = (x, y, s) => { cy = wrap(cy - x * s); cp = clamp(cp + y * s, -.45, 1.25); drag = 1.2 };
 addEventListener('mousemove', e => { if (state === 'play' && !touch) look(clamp(e.movementX, -150, 150), clamp(e.movementY, -150, 150), .0026) });
-$('#c').addEventListener('mousedown', e => { if (state !== 'play' || touch) return; if (!locked) lock(); if (e.button === 0 || e.button === 2) press(e.button === 2 ? 'parry' : 'sword') });
+$('#c').addEventListener('mousedown', e => { if (state === 'cut' && !touch) return skip(); if (state !== 'play' || touch) return; if (!locked) lock(); if (e.button === 0 || e.button === 2) press(e.button === 2 ? 'parry' : 'sword') });
 const st = $('#stick'), nub = $('#stick i'); let sid = null, lid = null, sx, sy, lx, ly;
 const stickTo = (x, y) => { let dx = x - sx, dy = y - sy, m = hypot(dx, dy), k = m > 48 ? 48 / m : 1; nub.style.transform = `translate(${dx * k}px,${dy * k}px)`; m = min(1, m / 48); const q = m < .18 ? 0 : 1 / 48 * k; I.x = dx * q; I.y = -dy * q };
 $('#c').addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || state !== 'play') return; e.target.setPointerCapture(e.pointerId); if (e.clientX < innerWidth * .45 && sid === null) { sid = e.pointerId; sx = clamp(e.clientX, 62, innerWidth); sy = clamp(e.clientY, 62, innerHeight - 62); st.style.cssText = `left:${sx - 60}px;top:${sy - 60}px;bottom:auto`; stickTo(e.clientX, e.clientY) } else if (lid === null) { lid = e.pointerId; lx = e.clientX; ly = e.clientY } });
@@ -181,8 +190,8 @@ for (const b of document.querySelectorAll('[data-b]')) {
   for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => { b.classList.remove('on'); clearTimeout(hold); if (k === 'use') { I.step = false; if (n === 'pointerup' && performance.now() - t < 260) press('use') } if (k === 'crouch') I.crouch = false });
 }
 for (const n of ['contextmenu', 'gesturestart', 'selectstart', 'dblclick']) document.addEventListener(n, e => e.preventDefault()); document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
-const mute = () => { A.wake(); $('#mute').classList.toggle('off', A.toggleMute()) }; $('#mute').classList.toggle('off', A.isMuted()); $('#mute').onclick = e => { mute(); e.currentTarget.blur() }; $('#pause').onclick = pause; $('#go').onclick = play; $('#again').onclick = () => { state = 'title'; play() };
+const mute = () => { A.wake(); $('#mute').classList.toggle('off', A.toggleMute()) }; $('#mute').classList.toggle('off', A.isMuted()); $('#mute').onclick = e => { mute(); e.currentTarget.blur() }; $('#pause').onclick = pause; $('#go').onclick = begin; $('#skip').onclick = skip; $('#again').onclick = () => { state = 'title'; play() };
 $('#keys').innerHTML = (touch ? [['Left', 'Run'], ['Right', 'Look'], ['Jump', 'Jump, grab. Hanging: stick up climbs, down drops'], ['Use', 'Take, drink. Hold: step'], ['Sword', 'Draw, slash. Hold: sheathe'], ['Duck', 'Crouch. At an edge: hang']] : [['WASD', 'Run'], ['Mouse', 'Look'], ['Space', 'Jump, grab ledge'], ['W / S', 'Hanging: climb / drop'], ['E', 'Take, drink'], ['Shift', 'Careful step'], ['C', 'Crouch. At an edge: hang'], ['LMB', 'Draw, slash'], ['RMB', 'Parry'], ['R', 'Sheathe'], ['Esc', 'Pause'], ['M', 'Mute']]).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
-const size = () => { const w = innerWidth, h = innerHeight; R.setPixelRatio(min(devicePixelRatio, touch ? 1.4 : 2)); R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 74 : 60; cam.updateProjectionMatrix() }; addEventListener('resize', size); size();
+const size = () => { const w = innerWidth, h = innerHeight; R.setPixelRatio(min(devicePixelRatio, touch ? 1.4 : 2)); R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 74 : 60; cam.updateProjectionMatrix(); Cine.size(w / h) }; addEventListener('resize', size); size();
 reset(true); A.music('title'); addEventListener('pointerdown', () => A.wake(), { once: true }); let last = performance.now(), acc = 0;
-R.setAnimationLoop(n => { acc += min(.1, (n - last) / 1000); last = n; while (acc >= 1 / 60) { tick(1 / 60); acc -= 1 / 60 } R.render(scene, cam) });
+R.setAnimationLoop(n => { acc += min(.1, (n - last) / 1000); last = n; while (acc >= 1 / 60) { tick(1 / 60); acc -= 1 / 60 } state === 'cut' ? R.render(Cine.scene, Cine.cam) : R.render(scene, cam) });

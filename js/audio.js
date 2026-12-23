@@ -4,7 +4,7 @@ const hz = m => 440 * 2 ** ((m - 69) / 12);
 const env = (g, t, v, d, a = .005) => { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d) };
 function tone(f, t, d, v = .2, type = 'sine', to, a) {
   const o = C.createOscillator(), g = C.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
-  if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); env(g, t, v, d, a); o.connect(g).connect(M); o.start(t); o.stop(t + d + .1);
+  if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); env(g, t, v, d, a); o.connect(g).connect(M); o.start(t); o.stop(t + d + (a || 0) + .1);
 }
 function noise(t, d, f, v = .2, q = 1, type = 'bandpass', to) {
   const s = C.createBufferSource(), b = C.createBiquadFilter(), g = C.createGain(); s.buffer = N; s.loop = true;
@@ -14,11 +14,15 @@ function noise(t, d, f, v = .2, q = 1, type = 'bandpass', to) {
 // Chime voice
 const chime = (m, t, v = .16) => { const f = hz(m); tone(f, t, .9, v); tone(f * 3.93, t, .18, v * .35); tone(f * 9.1, t, .05, v * .15) };
 const bass = (m, t, v = .13) => { tone(hz(m), t, .55, v, 'triangle'); tone(hz(m - 12), t, .7, v * .7) };
-// Original themes: [midi, eighths]; 7/8 title, 6/8 ambience, 5/8 duel
+// Original themes: [midi, eighths]; 7/8 title, 6/8 ambience, 5/8 duel; pad: cutscenes
 const T = {
   title: { b: .2, n: [62,3,69,1,67,1,65,2, 64,3,60,2,57,2, 62,2,65,1,69,2,71,2, 69,5,0,2, 74,3,72,1,69,1,67,2, 71,3,67,2,64,2, 65,2,64,1,62,2,60,2, 62,5,0,2], l: [38,38,36,36,34,34,41,38,43,43,36,36,34,33,38,38], bar: 7 },
   play: { b: .3, n: [62,6,0,6,69,4,67,2,0,6, 60,6,0,6,64,4,65,2,0,12, 57,6,62,6,0,12], l: [38,0,0,0,36,0,0,0,34,0,0,0], bar: 6, q: .4 },
-  fight: { b: .13, n: [62,2,62,1,65,2, 62,2,68,1,67,2, 62,2,62,1,70,2, 68,2,67,1,65,2], l: [38,38,38,36,34,34,36,37], bar: 5, q: .7 }
+  fight: { b: .13, n: [62,2,62,1,65,2, 62,2,68,1,67,2, 62,2,62,1,70,2, 68,2,67,1,65,2], l: [38,38,38,36,34,34,36,37], bar: 5, q: .7 },
+  omen: { b: .25, n: [62,4,63,2,62,2, 57,8, 65,4,63,2,61,2, 62,8, 69,4,70,2,69,2, 66,4,63,4, 62,2,61,2,58,2,61,2, 62,8], l: [38,38,34,33,43,39,33,38], bar: 8, q: .8, pad: 1, drum: 1 },
+  heir: { b: .24, n: [74,2,72,1,69,3, 70,2,69,1,65,3, 67,2,69,1,70,2,72,1, 69,6, 77,2,74,1,72,3, 70,2,67,1,69,3], l: [38,34,31,33,41,43], bar: 6, q: .6, pad: 1 },
+  joy: { b: .19, n: [66,2,69,1,74,3, 73,2,74,1,76,3, 78,2,76,1,74,2,71,1, 69,6, 71,2,74,1,79,3, 78,2,76,1,73,2,76,1, 74,6, 0,6], l: [38,45,43,45,43,45,38,38], bar: 6, pad: 1 },
+  lost: { b: .3, n: [65,4,64,4, 62,8, 60,4,58,4, 57,8, 58,4,55,4, 50,8], l: [38,34,36,33,31,38], bar: 8, q: .7, pad: 1, drum: 1 }
 };
 let seq = [];
 export function music(m) {
@@ -32,9 +36,11 @@ function tick() {
   while (next < C.currentTime + .3) {
     const n = seq[step % seq.length], beat = step % s.bar, b = s.l[(step / s.bar | 0) % s.l.length];
     if (n) { chime(n, next, .15 * q); if (mode === 'title') chime(n - 12, next, .05) }
-    if (b && (!beat || (mode !== 'play' && beat === 3))) bass(b + (beat ? 7 : 0), next, .14 * q);
+    if (b && (!beat || (mode !== 'play' && !s.pad && beat === 3))) bass(b + (beat ? 7 : 0), next, .14 * q);
     if (mode === 'title' && beat % 2 === 1) noise(next, .03, 5200, .025, 3);
     if (mode === 'fight' && (!beat || beat === 3)) noise(next, .09, 140, .3, 1, 'lowpass');
+    if (s.pad && b && !beat) for (const i of [12, 19, 24]) tone(hz(b + i), next, s.bar * s.b * .7, .035, 'triangle', 0, s.bar * s.b * .4);
+    if (s.drum && !beat) noise(next, .4, 95, .4, 1, 'lowpass');
     next += s.b; step++;
   }
 }
@@ -55,6 +61,8 @@ const S = {
   draw: t => noise(t, .28, 2200, .12, 8, 'bandpass', 6500),
   swing: t => noise(t, .16, 800, .15, 1.5, 'bandpass', 2600),
   clash: t => [1870, 2790, 4130].forEach((f, i) => tone(f, t, .3 - i * .06, .08, 'triangle')),
+  sand: t => noise(t, 2.6, 5200, .035, .8),
+  conjure: t => { noise(t, 2.6, 300, .14, 3, 'bandpass', 3800); tone(73, t, 2.7, .22, 'sawtooth', 147, .3); run([50, 57, 61, 62, 66, 69, 73, 74, 81], .3, .1) },
   hit: t => { noise(t, .1, 500, .4, 1); tone(130, t, .16, .25, 'square', 60) },
   drink: t => [0, .12, .24].forEach((d, i) => tone(260 + i * 70, t + d, .09, .13, 'sine', 420 + i * 70)),
   heal: () => run([69, 72, 76, 81], .09), bad: () => run([63, 62, 57, 51], .12),

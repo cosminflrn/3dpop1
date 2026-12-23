@@ -7,7 +7,9 @@ const P = {
   up: [.1,0,0, 1.1,.5,.3, .7,.6,.4, .9,1.1,.1,.5, 0], leap: [.28,0,0, 1.3,.3,.3, -.7,.4,.5, 1.25,.35,-.85,.35, -.1], fall: [.1,0,0, 1.7,.7,.4, 1.6,.8,.4, .5,.7,.15,.5, .2],
   hang: [0,0,0, 3.05,.08,.1, 3.05,-.02,.1, .1,.15,.02,.25, -.3], climb: [.7,0,-.1, 1.5,.35,.5, 1.3,.35,.6, 1.4,1.7,.2,.6, -.3],
   guard: [.12,-.35,-.08, .25,.5,.9, .85,.1,.75, .5,.45,-.3,.35, 0], wind: [-.05,-.8,-.08, .6,.5,.8, 2.5,.35,1.2, .35,.4,-.35,.4, 0], slash: [.35,.65,-.16, -.3,.5,.6, 1.25,-.3,.1, .95,.7,-.65,.2, -.1],
-  parry: [-.05,-.2,-.08, .5,.4,1.1, 1.5,-.25,1.2, .3,.4,-.35,.4, 0], hurt: [-.35,.3,-.06, .7,.7,.5, .5,.8,.4, .35,.5,-.25,.3, .3], dead: [.2,.2,-.72, .6,1,.3, .3,1.2,.2, 1.5,.5,1.2,.9, .4], take: [.8,.2,-.25, .1,.3,.4, 1.4,0,.1, .9,1.2,.1,.7, -.1]
+  parry: [-.05,-.2,-.08, .5,.4,1.1, 1.5,-.25,1.2, .3,.4,-.35,.4, 0], hurt: [-.35,.3,-.06, .7,.7,.5, .5,.8,.4, .35,.5,-.25,.3, .3], dead: [.2,.2,-.72, .6,1,.3, .3,1.2,.2, 1.5,.5,1.2,.9, .4], take: [.8,.2,-.25, .1,.3,.4, 1.4,0,.1, .9,1.2,.1,.7, -.1],
+  proud: [-.05,0,0, .05,.28,.25, .05,.28,.25, 0,.03,0,.03, -.08], point: [.1,.3,0, .1,.3,.4, 1.5,.05,.08, 0,.03,0,.03, .05], raise: [-.12,0,0, 2.3,.6,.35, 2.3,.6,.35, 0,.03,0,.03, -.2],
+  clasp: [.06,0,0, .6,-.3,1.75, .6,-.3,1.75, 0,.03,0,.03, .14], kneel: [.35,0,-.42, .7,-.3,1.6, .7,-.3,1.6, 0,0,0,0, .45], hug: [.1,0,0, 1.3,.12,.55, 1.05,.12,.75, 0,.03,0,.03, .12]
 };
 const limb = (r, l, m, p, x, y, z) => { const j = new T.Group(), c = mesh(new T.CapsuleGeometry(r, l - r, 2, 7), m); c.position.y = -l / 2; j.add(c); j.position.set(x, y, z); p.add(j); return j };
 const put = (p, geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); p.add(o); return o };
@@ -16,6 +18,7 @@ export class Actor {
   constructor(kind) {
     const w = this.kind = kind, W = w === 'guard', g = this.g = new T.Group(), hip = this.hip = new T.Group(), tor = this.tor = new T.Group(), hd = this.hd = new T.Group();
     g.add(hip); hip.add(tor); tor.add(hd); hd.position.y = .56;
+    if (kind === 'heir' || kind === 'usurper') { const j = (p, x, y) => { const o = new T.Group(); o.position.set(x, y, 0); p.add(o); return o }; this.la = j(tor, .2, .45); this.lf = j(this.la, 0, -.28); this.ra = j(tor, -.2, .45); this.rf = j(this.ra, 0, -.28); this.lt = j(hip, 0, 0); this.ls = j(hip, 0, 0); this.rt = j(hip, 0, 0); this.rs = j(hip, 0, 0); this.cur = P.idle.slice(); this.ph = this.t = 0; return }
     const gold = mat(0xb98f35, { map: GRAIN.stone }), red = mat(0xb3182a), coat = W ? red : mat(0xd08a2a), dark = mat(W ? 0x5e1220 : 0x2a2a38), skin = mat(W ? 0xa8704a : 0xb9784f, { map: null }), boot = mat(W ? 0x33222a : 0x2b2024), ink = mat(0x1d1a24), white = mat(0xe9e4d8);
     const B = T.BoxGeometry, S = (r, ...o) => new T.SphereGeometry(r, 8, 6, ...o), C = T.CylinderGeometry, sx = W ? .3 : .2, k = W ? 1.3 : 1, arm = W ? coat : skin;
     this.la = limb(W ? .091 : .052, .3, arm, tor, sx, .45, 0); this.lf = limb(W ? .058 : .043, .28, W ? gold : skin, this.la, 0, -.28, 0);
@@ -61,4 +64,24 @@ export class Actor {
     this.hip.position.y = .9 + c[2]; this.tor.rotation.set(c[0], c[1], 0); this.la.rotation.set(-c[3], 0, c[4]); this.lf.rotation.x = -c[5]; this.ra.rotation.set(-c[6], 0, -c[7]); this.rf.rotation.x = -c[8];
     this.lt.rotation.x = -c[9]; this.ls.rotation.x = c[10]; this.rt.rotation.x = -c[11]; this.rs.rotation.x = c[12]; this.hd.rotation.x = c[13] - c[0] * .5;
   }
+}
+// Robed cast for cutscenes: same rig, skirt instead of legs
+export class Robed extends Actor {
+  constructor(kind) {
+    super(kind); const bad = kind === 'usurper', { hip, tor, hd } = this, C = T.CylinderGeometry, B = T.BoxGeometry, S = (r, ...o) => new T.SphereGeometry(r, 8, 6, ...o);
+    const robe = mat(bad ? 0x3a2560 : 0xa8456b), over = mat(bad ? 0x1c1430 : 0xeadfce, { side: 2 }), gold = mat(0xc79a3a, { map: GRAIN.stone }), skin = mat(bad ? 0x9c7358 : 0xb9805a, { map: null }), hair = mat(bad ? 0x8d8a90 : 0x35201c), ink = mat(0x1d1a24), white = mat(0xe9e4d8), gem = mat(bad ? 0x9a40ff : 0x40c8b0, { emissive: bad ? 0x7a20ff : 0x20a890, emissiveIntensity: .7 });
+    this.skirt = put(hip, lathe(bad ? [[.36, -.88], [.3, -.5], [.2, -.1], [.17, .08]] : [[.38, -.88], [.27, -.5], [.17, -.1], [.13, .08]], 12), robe, 0, 0, 0); put(this.skirt, new C(bad ? .36 : .375, bad ? .368 : .388, .06, 12, 1, true), gold, 0, -.85, 0);
+    put(tor, new C(bad ? .2 : .155, bad ? .17 : .12, .5, 9), robe, 0, .26, 0).scale.z = .7; put(tor, new C(bad ? .185 : .135, bad ? .185 : .135, .07, 9), gold, 0, .04, 0).scale.z = .8; put(tor, new C(.045, .055, .12, 6), skin, 0, .54, 0);
+    for (const [a, f, x] of [[this.la, this.lf, 1], [this.ra, this.rf, -1]]) { a.position.x = x * (bad ? .23 : .17); put(a, new C(.065, .06, .3, 7), robe, 0, -.14, 0); put(a, S(.075), robe, 0, 0, 0); put(f, new C(.055, bad ? .12 : .09, .24, 7, 1, true), over, 0, -.13, 0); put(f, S(.042), skin, 0, -.29, 0) }
+    put(hd, S(.108), skin, 0, .12, 0).scale.set(.92, 1.2, 1); put(hd, new B(.022, .045, .035), skin, 0, .108, .108); for (const s of [1, -1]) { put(hd, new B(.032, .018, .012), white, s * .04, .135, .096, 0, s * .3); put(hd, new B(.013, .018, .014), ink, s * .038, .135, .099); put(hd, new B(.044, .012, .02), bad ? ink : hair, s * .041, .16, .096, 0, s * .3, s * (bad ? .35 : .1)) }
+    if (bad) {
+      put(tor, new C(.3, .15, .24, 10, 1, true, 1.15, 2 * Math.PI - 2.3), over, 0, .57, -.04); put(tor, new C(.24, .42, 1.25, 10, 1, true, 1.7, 2 * Math.PI - 3.4), over, 0, -.1, -.03); for (const s of [1, -1]) { put(tor, new C(.05, .15, .12, 6), gold, s * .24, .5, 0, 0, 0, s * -.5); put(tor, new B(.03, .44, .02), gold, s * .06, .27, .125, .06) }
+      put(hd, new C(.085, .02, .2, 6), hair, 0, -.02, .05, -.15); put(hd, S(.115, 0, 6.3, 0, 1.6), hair, 0, .14, -.02, -.4); put(hd, new C(.14, .118, .08, 9, 1, true), mat(0xc79a3a, { map: GRAIN.stone, side: 2 }), 0, .235, 0); for (let i = 0; i < 7; i++) put(hd, new C(0, .026, i ? .1 : .17, 4), gold, Math.sin(i * .898) * .13, i ? .32 : .35, Math.cos(i * .898) * .13); put(hd, new T.OctahedronGeometry(.028), gem, 0, .24, .135); put(tor, new T.OctahedronGeometry(.045), gem, 0, .43, .15); this.g.scale.setScalar(1.13);
+    } else {
+      put(tor, new C(.175, .15, .16, 9, 1, true), over, 0, .43, 0).scale.z = .72; put(hip, new B(.13, .66, .02), over, 0, -.4, .23, -.17); put(hd, S(.124, 0, 6.3, 0, 1.75), hair, 0, .145, -.02, -.45); put(hd, new B(.17, .2, .08), hair, 0, .06, -.085);
+      for (let i = 0; i < 4; i++) put(tor, S(.055 - i * .005), i === 3 ? gold : hair, 0, .5 - i * .085, -.135 - i * .008); put(hd, new T.TorusGeometry(.116, .012, 4, 12), gold, 0, .19, 0, Math.PI / 2 - .12); put(hd, new T.OctahedronGeometry(.024), gem, 0, .2, .122); this.g.scale.setScalar(.96);
+    }
+    this.g.traverse(o => { if (o.isMesh) o.frustumCulled = false });
+  }
+  pose(...a) { super.pose(...a); const k = this.hip.position.y / .9; this.skirt.scale.set(1.5 - k * .5, k, 1.5 - k * .5) }
 }

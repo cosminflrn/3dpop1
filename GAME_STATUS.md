@@ -14,12 +14,14 @@ Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 - Retro look: all matte, pixel stone/wood/cloth, vertex shading, stepped trims, barred arches, pixel torches fixed to walls
 - Hero: lean male acrobat, open saffron vest, white harem trousers, red sash, dark boots. Guard: crimson/gold, scimitar
 - Red triangle lives, bottom-left
+- Cutscenes: intro (Usurper, Heir, hourglass), between levels, reunion, timeout. Own music each. Skip: Enter/Space/Esc/click or Skip button
 
 ## Files
 - `js/game.js` loop, hero, guard, traps, input
 - `js/world.js` map, collision, props
 - `js/actor.js` rigs, poses
+- `js/cine.js` cutscene set, shots, captions. Preview: open `#level`, `#win`, `#lost`, press Start
 - `js/audio.js` music, SFX
 
 ## Next
-- Level 2, new guard type, save progress, real-phone tuning
+- Level 2 (raise `level` on exit; `LAST` in `game.js` = final level, plays reunion), new guard type, save progress, real-phone tuning

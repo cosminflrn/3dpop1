@@ -29,7 +29,7 @@ const LAMPS = [[2,1,0,-1],[1,3,-1,0],[7,1,0,-1],[10,1,-1,0],[12,3,0,1],[4,4,-1,0
 
 // Pixel-art stone, 128 px = 4 m: 0 wall blocks, 1 flagstones
 const crisp = (c, rep = 1) => { const t = new T.CanvasTexture(c); t.magFilter = T.NearestFilter; t.minFilter = T.NearestMipmapLinearFilter; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.setScalar(rep); t.colorSpace = T.SRGBColorSpace; return t };
-function tex(kind) {
+export function tex(kind) {
   const c = document.createElement('canvas'), n = c.width = c.height = 128, g = c.getContext('2d'); let s = 7 + kind; const R = () => (s = s * 16807 % 2147483647) / 2147483647, px = (x, y, w, h, f) => { g.fillStyle = f; g.fillRect(x, y, w, h); if (x + w > n) g.fillRect(x - n, y, w, h) };
   const tone = kind ? [['#53697f', '#5f768c', '#40546a', '#4a6076'], ['#4c6279', '#586f86', '#3b4f65', '#445a70']] : [['#7088a2', '#98adc2', '#4b617b', '#617994'], ['#667f9a', '#8ea5bc', '#435a75', '#58718c'], ['#8193a6', '#a8b8c8', '#586c84', '#708398'], ['#4f6b88', '#6d8aa6', '#364f6b', '#435e7a']];
   px(0, 0, n, n, kind ? '#24364c' : '#14233a'); const w = 32, h = kind ? 32 : 16;
@@ -42,7 +42,7 @@ function tex(kind) {
   return crisp(c, .5);
 }
 // Four-frame pixel flame
-const flames = [0, 1, 2, 3].map(f => { const c = document.createElement('canvas'); c.width = 12; c.height = 20; const g = c.getContext('2d');
+export const flames = [0, 1, 2, 3].map(f => { const c = document.createElement('canvas'); c.width = 12; c.height = 20; const g = c.getContext('2d');
   for (const [col, r, h] of [['#e8480c', 4.6, 18], ['#ff8a14', 3.5, 14], ['#ffd23c', 2.3, 9], ['#fff6c8', 1.2, 5]]) { g.fillStyle = col; for (let y = 0; y < h - f % 2 * 2; y++) { const k = y / h, w = Math.max(1, Math.round(r * Math.sin(Math.min(1, k * 2.2 + .45) * 1.57) * (1 - k * k) * 2)), sway = Math.round(Math.sin(f * 1.57 + y * .45) * k * 2.2); g.fillRect(Math.round(6 - w / 2) + sway, 19 - y, w, 1) } }
   if (f % 2) { g.fillStyle = '#ff8a14'; g.fillRect(4 + f, 0, 1, 2) } return new T.SpriteMaterial({ map: crisp(c), alphaTest: .5, toneMapped: false, fog: false }) });
 export const glow = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#fff'); r.addColorStop(.3, 'rgba(255,255,255,.45)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c) })();
