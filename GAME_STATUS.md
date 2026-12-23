@@ -4,15 +4,15 @@
 Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 
 ## Done
-- Movement: run, leap, hop, careful step, crouch, grab, climb, hang, drop
+- Movement: run, leap, hop, careful step, crouch, auto ledge grab, climb, hang, drop
 - Orbit camera with wall collision
-- Level 1: falling floor, spikes, crumbling tiles, blade, presses, timed gate, potions, guard, exit door
+- Level 1: falling floor, spikes, crumbling tiles (0.35 s shake), blade, presses, timed gate, potions, guard, exit door
 - Fencing: lock-on, slash, parry, stagger
 - HUD, 60:00 clock, checkpoints, death/restart, pause
 - Synth music and SFX, mute
-- Keyboard/mouse and touch
-- 1989 DOS look: slate pixel stone, black void, barred arches, pixel torches
-- Hero: saffron coat, red sash, headband. Guard: crimson/gold, scimitar
+- Keyboard/mouse and touch, one key per action: Space jump/grab, W/S climb/drop, E take, LMB/RMB sword/parry, R sheathe, Esc pause, M mute
+- Retro look: all matte, pixel stone/wood/cloth, vertex shading, stepped trims, barred arches, pixel torches fixed to walls
+- Hero: lean male acrobat, open saffron vest, white harem trousers, red sash, dark boots. Guard: crimson/gold, scimitar
 - Red triangle lives, bottom-left
 
 ## Files
