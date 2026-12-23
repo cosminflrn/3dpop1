@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { mat, mesh, tex, flames, glow, GRAIN } from './world.js';
-import { Actor, Robed } from './actor.js';
+import { Actor, Mouse, Robed } from './actor.js';
 import { sfx } from './audio.js';
 const { sin, cos, PI, min, max, cbrt } = Math, V = (x, y, z) => new T.Vector3(x, y, z), ease = k => k * k * (3 - 2 * k), mix = (a, b, k) => a + (b - a) * min(1, max(0, k)), TOP = V(0, 1.55, -1.9);
 export const scene = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .05, 400);
@@ -38,7 +38,7 @@ function build() {
   glass.top = put(lathe([[0, 0], [.27, .28], [.31, .46], [0, .5]]), sand, 0, .02, 0, glass); glass.low = put(lathe([[.3, 0], [.31, .1], [.16, .3], [0, .42]]), sand, 0, -.67, 0, glass); glass.run = put(new C(.012, .012, .66, 5), sand, 0, -.33, 0, glass); glass.add(bulb);
   scene.add(aura = new T.Sprite(new T.SpriteMaterial({ map: glow, color: 0xff9a40, blending: T.AdditiveBlending, depthWrite: false, fog: false }))); aura.position.copy(TOP);
   const dg = new T.BufferGeometry(); dg.setAttribute('position', new T.BufferAttribute(new Float32Array(240), 3)); scene.add(dust = new T.Points(dg, new T.PointsMaterial({ map: glow, color: 0xffb050, size: .16, transparent: true, depthWrite: false, blending: T.AdditiveBlending }))); dust.frustumCulled = false;
-  A = { bad: new Robed('usurper'), heir: new Robed('heir'), hero: new Actor('hero'), g1: new Actor('guard'), g2: new Actor('guard') }; for (const k in A) scene.add(A[k].g); A.hero.back.visible = false; A.hero.sw.visible = false;
+  A = { bad: new Robed('usurper'), heir: new Robed('heir'), hero: new Actor('hero'), g1: new Actor('guard'), g2: new Actor('guard'), mouse: new Mouse() }; for (const k in A) scene.add(A[k].g); A.hero.back.visible = false; A.hero.sw.visible = false;
 }
 const put = (k, x, z, yaw, pose = 'idle') => { const a = A[k]; a.g.visible = true; a.g.position.set(x, 0, z); a.g.rotation.y = yaw; a.v = 0; a.p = pose; a.pose(pose, 0, 9) };
 const walk = (k, x0, z0, x1, z1, a, b) => { const o = A[k], q = (t - a) / (b - a), on = q > 0 && q < 1; o.g.position.set(mix(x0, x1, q), 0, mix(z0, z1, q)); o.v = on ? Math.hypot(x1 - x0, z1 - z0) / (b - a) : 0; if (on) o.g.rotation.y = Math.atan2(x1 - x0, z1 - z0) };
@@ -57,7 +57,11 @@ const S = {
     [4.2, P([-1.1, 1.75, -3.4], [-.95, 1.7, -3.2]), P([.5, 1.35, .8], [.45, 1.3, 1]), { .8: 'Someone must climb.' }, () => walk('heir', -.6, -.2, -.05, 2.8, .3, 3.2), () => { put('heir', -.6, -.2, 0, 'idle'); A.g1.g.visible = A.g2.g.visible = false }]],
   level: o => o.level === 3 ? [
     [4.4, P([.75, 1.6, .35], [.45, 1.66, .15]), P([-.95, 1.62, -.45]), { .5: '“He still climbs.”' }, 0, () => { put('bad', -1.05, -.5, .9, 'proud'); put('heir', 1.3, -1.6, -1.2, 'clasp') }],
-    [4.4, P([.3, 1, 3.3], [0, 1.5, 2.3]), P([0, 1.35, -1.2]), { .5: '“Then let him meet himself.”' }, () => { A.bad.p = t > .4 && t < 3.6 ? 'raise' : 'proud'; if (at(.4)) sfx('conjure'); dust.k = t < 3.4 ? t / 3.4 : 0 }]] : o.level % 2 ? [
+    [4.4, P([.3, 1, 3.3], [0, 1.5, 2.3]), P([0, 1.35, -1.2]), { .5: '“Then let him meet himself.”' }, () => { A.bad.p = t > .4 && t < 3.6 ? 'raise' : 'proud'; if (at(.4)) sfx('conjure'); dust.k = t < 3.4 ? t / 3.4 : 0 }]] : o.level === 4 ? [
+    [4.2, P([.75, 1.6, .35], [.45, 1.66, .15]), P([-.95, 1.62, -.45]), { .5: '“His shadow is free.”' }, 0, () => { put('bad', -1.05, -.5, .9, 'proud'); put('heir', 1.3, -1.6, -1.2, 'clasp') }],
+    [4.2, P([1.7, 1.5, .5], [1.4, 1.5, .3]), P([0, 1.4, -1]), { .5: '“It is thirsty.”' }, () => { if (t > .4) A.bad.p = 'point' }]] : o.level === 7 ? [
+    [4.6, P([-.9, .75, 1.6], [-.55, .6, 1.3]), P([.35, .55, -.1]), { .5: '“Find him, little one.”' }, () => { if (at(1.6)) sfx('squeak'); A.mouse.p = t > 1.2 ? 'sit' : 'idle' }, () => { put('heir', .7, -.4, -.9, 'kneel'); put('mouse', .1, .15, 2.4) }],
+    [3.6, P([1.9, .45, 2.2], [1.5, .35, 2]), P([0, .1, .4], [-1.6, .1, 1.6]), { .5: o.left + ' left' }, () => { if (at(.7)) sfx('scurry'); walk('mouse', .1, .15, -2.8, 2.6, .7, 2.6) }, () => A.mouse.p = 'idle']] : o.level % 2 ? [
     [4, P([-1.3, 1.6, -.1], [-.8, 1.65, -.35]), P([.25, 1.45, -1.9]), { .4: o.left + ' left' }, () => { if (at(.3)) sfx('sand') }, () => put('heir', 1, -2.1, -1.4, 'clasp')],
     [4.4, P([-1.1, 1.75, -3.4], [-.95, 1.7, -3.2]), P([.5, 1.35, .8], [.45, 1.3, 1]), { .6: '“Climb. I will hold.”' }, () => walk('heir', -.6, -.2, -.05, 2.8, .2, 3.1), () => put('heir', -.6, -.2, 0)]] : [
     [4, P([1.7, 1.5, .9], [1.3, 1.55, 1.2]), P([.2, 1.45, 3]), { .4: '“Footsteps, below.”' }, 0, () => put('heir', .1, 2.9, -.3, 'clasp')],

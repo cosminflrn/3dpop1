@@ -1,6 +1,7 @@
 // Cells are 2 m. key: [floor, ceiling, spikes, bottomless]. Yaw: 0 south, PI/2 east
 // gates: id: [x, z, along x, colour]. plates: [x, z, { up, down, t seconds, twin: pressed by the Shadow }]
 // foes: [kind, x, z, yaw, area, gate it opens, area below]. cps, hints: zone first; optional test g => bool
+// theft: opening the gate sends the Shadow to an item. ambush: it waits over the pit. mouse: zone that locks the hero in
 const PI = Math.PI, E = PI / 2, TEAL = 0x30d0b0, VIOLET = 0xb060ff, RED = 0xff5040;
 export const LEVELS = [{
   song: 'play', start: [2, 2, E],
@@ -139,4 +140,126 @@ export const LEVELS = [{
   mirror: [15, 17], twin: [18, 7, 23, 14],
   cps: [[6, 22, 7, 24, [6, 23, E]], [9, 16, 12, 18, [11, 17, E]], [17, 16, 23, 18, [18, 17, E]], [18, 7, 23, 14, [22, 13, PI]], [18, 2, 22, 3, [20, 3, PI]]],
   hints: [[1, 21, 3, 25, 'Level 4'], [9, 16, 14, 18, 'Run + Space: leap into the glass', 'Run + Jump: leap into the glass', g => !g.split], [18, 7, 23, 14, 'It mirrors you. Walk it onto the plates.', '', g => !g.G.d1.up || !g.G.d2.up]]
+}, {
+  song: 'thief', start: [2, 16, E], tint: [0xc4c8a8, 0xb4b89c], sky: 2.2, fog: [0x050604, 10, 42],
+  keys: { a: [0, 6], h: [0, 9], q: [-4, 6, 1], X: [-14, 9, 0, 1] },
+  map: `
+###################a####
+################hhhhhhh#
+################hhhhhhh#
+################hhhhhhh#
+################hhhhhhh#
+###################a####
+#hhhhh#hhhhhhhXXhhhhhhh#
+#hhhhh#hhhhhhhXXhhhhhhh#
+#hhhhhahhhhhhhXXhhhhhhh#
+#hhhhh#hhhhhhhXXhhhhhhh#
+####################a###
+####################q###
+####################q###
+####################a###
+#hhhh##########hhhhhhhh#
+#hhhh##########hhhhhhhh#
+#hhhhaaaaaaaaaahhhhhhhh#
+#hhhh##########hhhhhhhh#
+########################`,
+  urns: [[1.3, 14.3, 0], [1.3, 17.7, 0], [22.7, 17.7, 0], [15.3, 14.3, 0], [22.7, 6.3, 0], [7.3, 6.3, 0], [7.3, 9.7, 0], [1.3, 9.7, 0], [16.3, 1.3, 0], [22.7, 1.3, 0]],
+  gates: { cage: [6, 8, 1, 0xffc030], g1: [20, 13, 0], d1: [19, 5, 0, RED] }, door: 19,
+  plates: [[9, 7, { up: 'cage' }], [2, 9, { up: 'd1', t: 14 }]], slabs: [[20, 12, 0], [20, 11, 0]], traps: [[13, 16], [18, 7]], presses: [[8, 16, 0], [11, 16, 1.1]],
+  items: [[3, 7, 'life'], [22, 14, 'heal'], [13, 9, 'heal'], [1, 15, 'bad']], theft: { gate: 'cage', item: 0, from: [1, 6] },
+  foes: [['guard', 19, 15, -E, [16, 14, 22, 17], 'g1'], ['captain', 19, 2, 0, [16, 1, 22, 4], 'door']],
+  cps: [[14, 16, 14, 16, [14, 16, E]], [16, 6, 22, 9, [20, 9, PI]], [7, 6, 12, 9, [11, 8, -E]], [16, 2, 22, 4, [19, 4, PI]]],
+  hints: [[1, 14, 3, 17, 'Level 5'], [16, 8, 17, 9, 'Gold, across the pit.', '', g => !g.G.cage.up], [2, 9, 2, 9, 'Red gate closing. Run east!']]
+}, {
+  song: 'deep', start: [3, 22, PI], tint: [0xd0b4ac, 0xbca49c], sky: 2.4, fog: [0x080304, 14, 50],
+  keys: { a: [0, 6], h: [0, 9], m: [2, 9], u: [4, 9], X: [-16, 9, 0, 1] },
+  map: `
+##########h#######
+########hhhhh#####
+########hhhhh#####
+########XXXXX#####
+########XXXXX#####
+########hhhhh#####
+########hhhhh#####
+########hhhhh#####
+##########a#######
+#####hhhhhhhhhhh##
+#####hhhhhhhhhhh##
+#####hhhhhhhhhhh##
+#####hhhhhhhhhhh##
+#####hhhhhhhhhhh##
+##############h###
+#uuuuXXuuXXuuhhhh#
+#uuuuXXuuXXuuhhhh#
+#uuu#########hhhh#
+#mmm##############
+#hhh##u###########
+#hhhhhm###########
+#hhhhh############
+#hhhhh############
+##################`,
+  urns: [[1.3, 22.7, 0], [5.7, 22.7, 0], [16.7, 15.3, 0], [5.3, 9.3, 0], [15.7, 9.3, 0], [5.3, 13.7, 0], [8.3, 7.7, 0], [12.7, 7.7, 0], [8.3, 1.3, 0], [12.7, 1.3, 0]],
+  gates: { ward: [10, 8, 0] }, door: 10, plates: [[12, 6, { up: 'door' }]], traps: [[7, 15], [12, 16]],
+  items: [[6, 19, 'life'], [16, 17, 'heal'], [15, 13, 'heal'], [5, 21, 'bad']],
+  foes: [['heavy', 10, 10, 0, [5, 9, 15, 13], 'ward']], ambush: { see: [8, 5, 12, 6], pit: [8, 3, 12, 4], at: [10, 1] },
+  cps: [[1, 15, 3, 17, [2, 16, E]], [13, 15, 16, 17, [14, 16, PI]], [8, 6, 12, 7, [10, 7, PI]]],
+  hints: [[1, 20, 4, 22, 'Level 6'], [8, 5, 12, 7, 'Leap for the door.', '', g => g.G.door.up]]
+}, {
+  song: 'spire', start: [6, 6, 0], tint: [0xb0c4dc, 0xa4b4cc], sky: 2.4, fog: [0x04070c, 16, 60],
+  keys: { a: [0, 25], o: [0, 7], b: [2, 25], c: [4, 25], C: [4, 9], d: [6, 25], e: [8, 25], f: [10, 25], g: [12, 25], h: [14, 25], H: [14, 19], k: [-4, 25, 1] },
+  map: `
+################o####
+#eeeeaaaaeee#aaaaaaa#
+#eeeeaaaaeee#aaaaaaa#
+#eeeeaaaaeee#aaaaaaa#
+#ddaaaaaafff#aaaaaaa#
+#aaaaaaaafff#aaaaaaa#
+#ddaaaaaaggg#kkkkkkk#
+#ccaaaaaaggg#kkkkkkk#
+##C#aaaa#hhh#kkkkkkk#
+#cccbbba#hhh#hhhkkkk#
+#cccbbba#hhhHhhhkkkk#
+#cccbbba#hhh#hhhkkkk#
+#####################`,
+  urns: [[1.3, 11.7, 4], [1.3, 9.3, 4], [4.7, 1.3, 8], [11.7, 11.7, 14], [9.3, 11.7, 14], [13.3, 9.3, 14], [13.3, 1.3, 0], [19.7, 1.3, 0]],
+  gates: { g1: [2, 8, 0], g2: [12, 10, 1] }, door: 16, plates: [], traps: [[10, 6], [2, 4]],
+  items: [[1, 1, 'feather'], [13, 11, 'feather'], [6, 11, 'heal'], [11, 1, 'heal'], [19, 2, 'heal'], [7, 1, 'heal']],
+  foes: [['guard', 2, 10, E, [1, 9, 3, 11], 'g1'], ['captain', 10, 10, PI, [9, 8, 11, 11], 'g2'], ['captain', 16, 2, 0, [13, 1, 19, 5], 'door']],
+  cps: [[1, 6, 2, 7, [2, 7, PI]], [1, 1, 4, 3, [2, 2, E]], [9, 1, 11, 3, [10, 2, 0]], [13, 9, 15, 11, [14, 10, PI]], [13, 1, 19, 5, [16, 5, PI]]],
+  hints: [[4, 4, 7, 8, 'Level 7. Climb.'], [1, 1, 4, 3, 'Too far to leap. Drink, then leap east.', '', g => !(g.H.feather > 0)], [13, 9, 15, 11, 'Drink, then leap north.', '', g => !(g.H.feather > 0)]]
+}, {
+  song: 'high', start: [10, 22, PI], tint: [0xe4d4e8, 0xd0c0d8], sky: 2.8, fog: [0x07050a, 14, 56],
+  keys: { a: [0, 6], h: [0, 9], X: [-14, 9, 0, 1] },
+  map: `
+##########a###########
+########hhhhh#########
+########hhhhh#########
+##########a###########
+#######hhhhhhh########
+#######hhhhhhh########
+#######hhhhhhh########
+#######hhhhhhh########
+##########a###########
+#####hhhhhhhhhhh######
+#####hhhhhhhhhhh######
+#####hhhhhhhhhhh######
+#####hhhhhhhhhhh######
+#####hhhhhhhhhhh######
+##########a###########
+#hhhhh#hhhhhhh#hXXXXh#
+#hhhhh#hhhhhhh#hXXXXh#
+#hhhhhahhhhhhhahXXXXh#
+#hhhhh#hhhhhhh#hXXXXh#
+#hhhhh#hhhhhhh#hXXXXh#
+##########a###########
+########hhhhh#########
+########hhhhh#########
+######################`,
+  urns: [[8.3, 22.7, 0], [12.7, 22.7, 0], [1.3, 15.3, 0], [1.3, 19.7, 0], [7.3, 15.3, 0], [13.7, 15.3, 0], [5.3, 9.3, 0], [15.7, 9.3, 0], [7.3, 4.3, 0], [13.7, 4.3, 0], [8.3, 1.3, 0]],
+  gates: { e: [14, 17, 1, TEAL], hall: [10, 14, 0, VIOLET], back: [10, 8, 0], lock: [10, 3, 0, 0xffc030] }, door: 10,
+  plates: [[20, 17, { up: 'hall' }], [12, 2, { up: 'lock', also: 'door', mouse: 1 }]], traps: [[10, 20]], pulses: [[17, 17, 0, 0], [19, 17, 0, .6]],
+  items: [[1, 17, 'heal'], [20, 15, 'heal'], [5, 13, 'heal'], [15, 19, 'bad']],
+  foes: [['captain', 3, 17, E, [1, 15, 5, 19], 'e'], ['heavy', 10, 10, 0, [5, 9, 15, 13], 'back']], mouse: [7, 4, 13, 6],
+  cps: [[7, 15, 13, 19, [10, 18, PI]], [20, 15, 20, 19, [20, 17, -E]], [7, 9, 13, 13, [10, 13, PI], g => g.G.back.up]],
+  hints: [[8, 21, 12, 22, 'Level 8'], [7, 15, 13, 19, 'West, then east, then north.', '', g => !g.G.hall.up]]
 }];

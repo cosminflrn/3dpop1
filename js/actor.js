@@ -8,6 +8,7 @@ const P = {
   hang: [0,0,0, 3.05,.08,.1, 3.05,-.02,.1, .1,.15,.02,.25, -.3], climb: [.7,0,-.1, 1.5,.35,.5, 1.3,.35,.6, 1.4,1.7,.2,.6, -.3],
   guard: [.12,-.35,-.08, .25,.5,.9, .85,.1,.75, .5,.45,-.3,.35, 0], wind: [-.05,-.8,-.08, .6,.5,.8, 2.5,.35,1.2, .35,.4,-.35,.4, 0], slash: [.35,.65,-.16, -.3,.5,.6, 1.25,-.3,.1, .95,.7,-.65,.2, -.1],
   parry: [-.05,-.2,-.08, .5,.4,1.1, 1.5,-.25,1.2, .3,.4,-.35,.4, 0], hurt: [-.35,.3,-.06, .7,.7,.5, .5,.8,.4, .35,.5,-.25,.3, .3], dead: [.2,.2,-.72, .6,1,.3, .3,1.2,.2, 1.5,.5,1.2,.9, .4], take: [.8,.2,-.25, .1,.3,.4, 1.4,0,.1, .9,1.2,.1,.7, -.1],
+  spent: [.8,.45,-.2, .5,.5,.6, 1.1,-.1,.1, .8,.8,-.5,.4, .3], drink: [-.12,0,0, .1,.2,.3, 1.15,-.3,2.05, 0,.03,0,.03, -.3], shove: [.4,0,-.08, 1.6,-.05,.05, 1.6,-.05,.05, .8,.5,-.6,.2, -.1],
   heap: [1.5,.4,-.8, 1.5,1.3,.2, .3,1.5,.5, 1.5,.1,1.35,.4, .7],
   proud: [-.05,0,0, .05,.28,.25, .05,.28,.25, 0,.03,0,.03, -.08], point: [.1,.3,0, .1,.3,.4, 1.5,.05,.08, 0,.03,0,.03, .05], raise: [-.12,0,0, 2.3,.6,.35, 2.3,.6,.35, 0,.03,0,.03, -.2],
   clasp: [.06,0,0, .6,-.3,1.75, .6,-.3,1.75, 0,.03,0,.03, .14], kneel: [.35,0,-.42, .7,-.3,1.6, .7,-.3,1.6, 0,0,0,0, .45], hug: [.1,0,0, 1.3,.12,.55, 1.05,.12,.75, 0,.03,0,.03, .12]
@@ -17,11 +18,11 @@ const put = (p, geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = mesh(geo
 const lathe = (a, n = 8) => new T.LatheGeometry(a.map(p => new T.Vector2(...p)), n);
 export class Actor {
   constructor(kind) {
-    const w = this.kind = kind, X = w === 'captain', W = w === 'guard' || X, g = this.g = new T.Group(), hip = this.hip = new T.Group(), tor = this.tor = new T.Group(), hd = this.hd = new T.Group();
+    const w = this.kind = kind, X = w === 'captain', Y = w === 'heavy', W = w === 'guard' || X || Y, g = this.g = new T.Group(), hip = this.hip = new T.Group(), tor = this.tor = new T.Group(), hd = this.hd = new T.Group();
     g.add(hip); hip.add(tor); tor.add(hd); hd.position.y = .56;
     if (kind === 'heir' || kind === 'usurper') { const j = (p, x, y) => { const o = new T.Group(); o.position.set(x, y, 0); p.add(o); return o }; this.la = j(tor, .2, .45); this.lf = j(this.la, 0, -.28); this.ra = j(tor, -.2, .45); this.rf = j(this.ra, 0, -.28); this.lt = j(hip, 0, 0); this.ls = j(hip, 0, 0); this.rt = j(hip, 0, 0); this.rs = j(hip, 0, 0); this.cur = P.idle.slice(); this.ph = this.t = 0; return }
     if (kind === 'skel') return this.bones();
-    const gold = mat(X ? 0xaebccb : 0xb98f35, { map: GRAIN.stone }), red = mat(X ? 0x1f6f78 : 0xb3182a), coat = W ? red : mat(0xd08a2a), dark = mat(X ? 0x14323c : W ? 0x5e1220 : 0x2a2a38), skin = mat(W ? 0xa8704a : 0xb9784f, { map: null }), boot = mat(W ? 0x33222a : 0x2b2024), ink = mat(0x1d1a24), white = mat(0xe9e4d8);
+    const gold = mat(X ? 0xaebccb : Y ? 0x6d7783 : 0xb98f35, { map: GRAIN.stone }), red = mat(X ? 0x1f6f78 : Y ? 0x3c4048 : 0xb3182a), coat = W ? red : mat(0xd08a2a), dark = mat(X ? 0x14323c : Y ? 0x282b33 : W ? 0x5e1220 : 0x2a2a38), skin = mat(W ? 0xa8704a : 0xb9784f, { map: null }), boot = mat(W ? 0x33222a : 0x2b2024), ink = mat(0x1d1a24), white = mat(0xe9e4d8);
     const B = T.BoxGeometry, S = (r, ...o) => new T.SphereGeometry(r, 8, 6, ...o), C = T.CylinderGeometry, sx = W ? .3 : .2, k = W ? 1.3 : 1, arm = W ? coat : skin;
     this.la = limb(W ? .091 : .052, .3, arm, tor, sx, .45, 0); this.lf = limb(W ? .058 : .043, .28, W ? gold : skin, this.la, 0, -.28, 0);
     this.ra = limb(W ? .091 : .052, .3, arm, tor, -sx, .45, 0); this.rf = limb(W ? .058 : .043, .28, W ? gold : skin, this.ra, 0, -.28, 0);
@@ -35,12 +36,20 @@ export class Actor {
     for (const s of [this.ls, this.rs]) { put(s, new C(W ? .065 : .064, W ? .072 : .054, W ? .12 : .2, 7), W ? gold : boot, 0, W ? -.38 : -.36, 0); put(s, new B(.105 * k, .08, .24 * k), boot, 0, -.44, .05) }
     if (W) {
       put(tor, new T.LatheGeometry([[.2, -.05], [.27, .1], [.31, .32], [.22, .5], [.1, .57]].map(a => new T.Vector2(...a)), 9), coat, 0, 0, 0).scale.z = .85; put(tor, new T.LatheGeometry([[.29, .2], [.33, .34], [.25, .5], [.12, .57]].map(a => new T.Vector2(...a)), 9), gold, 0, 0, 0).scale.z = .86;
-      put(hip, new C(.24, .34, .34, 10, 1, true), mat(X ? 0x1f6f78 : 0xb3182a, { side: 2 }), 0, -.12, 0).scale.z = .85; put(hip, new T.TorusGeometry(.235, .035, 4, 10), gold, 0, .05, 0, Math.PI / 2).scale.y = .85;
+      put(hip, new C(.24, .34, .34, 10, 1, true), mat(X ? 0x1f6f78 : Y ? 0x6a3a12 : 0xb3182a, { side: 2 }), 0, -.12, 0).scale.z = .85; put(hip, new T.TorusGeometry(.235, .035, 4, 10), gold, 0, .05, 0, Math.PI / 2).scale.y = .85;
       // Ruby flares before a cut
       this.core = mat(0xff3040, { emissive: 0xff1a1a, emissiveIntensity: 1 }); put(tor, new T.OctahedronGeometry(.055), this.core, 0, .34, .29); put(hd, new T.OctahedronGeometry(.035), this.core, 0, .27, .16);
       put(hd, S(.12), skin, 0, .12, 0).scale.y = 1.15; put(hd, S(.095), ink, 0, .04, .045); put(hd, new T.TorusGeometry(.125, .05, 5, 10), coat, 0, .22, 0, Math.PI / 2); put(hd, S(.13, 0, 6.3, 0, 1.57), gold, 0, .23, 0); put(hd, new C(.004, .025, .16, 8), gold, 0, .42, 0);
       for (const s of [1, -1]) { put(hd, S(.015), ink, s * .045, .135, .112); put(tor, S(.12), gold, s * .3, .47, 0).scale.y = .8 } g.scale.setScalar(X ? 1.17 : 1.12);
       if (X) { put(hd, new C(0, .05, .34, 6), mat(0xe8a020), 0, .5, -.05, -.5); put(tor, new C(.26, .4, .95, 9, 1, true, 1.9, 2 * Math.PI - 3.8), mat(0x14323c, { side: 2 }), 0, .05, -.06) }
+      // Plate armour: closed helm, breastplate, great pauldrons, shin guards
+      if (Y) {
+        const iron = mat(0x59636f, { map: GRAIN.stone }), rim = mat(0xa87a30, { map: GRAIN.stone }); g.scale.set(1.5, 1.36, 1.5);
+        put(hd, new C(.15, .165, .3, 8), iron, 0, .13, 0); put(hd, S(.152, 0, 6.3, 0, 1.57), iron, 0, .28, 0); put(hd, new B(.2, .022, .03), ink, 0, .16, .148); put(hd, new B(.03, .26, .03), rim, 0, .11, .155); put(hd, new T.TorusGeometry(.155, .018, 4, 10), rim, 0, .27, 0, Math.PI / 2); this.core.emissiveIntensity = 1;
+        put(tor, lathe([[.27, -.04], [.33, .14], [.36, .32], [.26, .5], [.13, .57]], 9), iron, 0, 0, 0).scale.z = .86; put(tor, new C(.3, .32, .07, 9), rim, 0, .01, 0).scale.z = .86; put(tor, new T.OctahedronGeometry(.075), this.core, 0, .32, .32);
+        for (const s of [1, -1]) { const q = put(tor, S(.19, 0, 6.3, 0, 1.7), iron, s * .35, .44, 0, 0, 0, s * -.35); q.scale.y = .85; put(tor, new T.TorusGeometry(.185, .02, 4, 10), rim, s * .355, .435, 0, Math.PI / 2, s * .35); put(hip, new B(.17, .3, .05), iron, s * .13, -.14, .26, -.15) }
+        for (const s of [this.ls, this.rs]) put(s, new C(.1, .085, .3, 7), iron, 0, -.22, .01); for (const f of [this.lf, this.rf]) put(f, new C(.085, .07, .2, 7), iron, 0, -.16, 0);
+      }
     } else {
       put(hip, lathe([[0, -.1], [.1, -.08], [.15, 0], [.14, .06]]), white, 0, 0, 0).scale.z = .8; put(tor, new C(.142, .152, .1, 8), red, 0, .035, 0).scale.z = .82; put(tor, new B(.07, .08, .05), red, .09, .035, .1, 0, .5, .3);
       put(tor, new C(.165, .122, .48, 8), skin, 0, .27, 0).scale.z = .62; put(tor, new C(.048, .056, .12, 6), skin, 0, .53, 0);
@@ -84,6 +93,21 @@ export class Actor {
     const c = this.cur, e = 1 - Math.exp(-fast * dt); for (let i = 0; i < 14; i++) c[i] += (q[i] - c[i]) * e;
     this.hip.position.y = .9 + c[2]; this.tor.rotation.set(c[0], c[1], 0); this.la.rotation.set(-c[3], 0, c[4]); this.lf.rotation.x = -c[5]; this.ra.rotation.set(-c[6], 0, -c[7]); this.rf.rotation.x = -c[8];
     this.lt.rotation.x = -c[9]; this.ls.rotation.x = c[10]; this.rt.rotation.x = -c[11]; this.rs.rotation.x = c[12]; this.hd.rotation.x = c[13] - c[0] * .5;
+  }
+}
+// White mouse: v runs, 'sit' rears up. tor lets cutscenes sway it like the rest
+export class Mouse {
+  constructor() {
+    const g = this.g = new T.Group(), b = this.tor = new T.Group(), S = r => new T.SphereGeometry(r, 9, 7), fur = mat(0xffffff, { emissive: 0xb8c4d8, emissiveIntensity: .28 }), pink = mat(0xe79aa4, { emissive: 0x804048, emissiveIntensity: .3 }), ink = mat(0x14101a); g.add(b); b.position.set(0, .07, -.08); this.t = 0;
+    put(b, S(.085), fur, 0, .02, .02).scale.set(.85, .85, 1.45); put(b, S(.075), fur, 0, .035, -.05).scale.set(1.05, 1, 1.1); const h = this.hd = new T.Group(); h.position.set(0, .06, .13); b.add(h);
+    put(h, S(.055), fur, 0, .01, .02).scale.set(.95, .95, 1.3); put(h, S(.013), pink, 0, .005, .095); for (const s of [1, -1]) { put(h, new T.CylinderGeometry(.036, .036, .012, 9), fur, s * .042, .062, -.015, Math.PI / 2 - .2, 0, s * -.4); put(h, new T.CylinderGeometry(.024, .024, .014, 9), pink, s * .042, .062, -.011, Math.PI / 2 - .2, 0, s * -.4); put(h, S(.011), ink, s * .036, .022, .055) }
+    this.feet = [[1, 1], [-1, 1], [1, -1], [-1, -1]].map(([x, z]) => put(b, new T.BoxGeometry(.026, .05, .045), pink, x * .05, -.045, z > 0 ? .11 : -.06)); this.tail = []; let p = b; for (let i = 0; i < 5; i++) { const j = new T.Group(); j.position.set(0, i ? 0 : .01, i ? -.062 : -.12); p.add(j); put(j, new T.CylinderGeometry(.011 - i * .0017, .009 - i * .0015, .068, 5), pink, 0, 0, -.032, Math.PI / 2); this.tail.push(j); p = j }
+    g.scale.setScalar(1.5); g.traverse(o => { if (o.isMesh) o.frustumCulled = false });
+  }
+  pose(s, v, dt) {
+    const t = this.t += dt, run = v > .1, up = s === 'sit' ? 1 : 0, r = this.up = (this.up || 0) + (up - (this.up || 0)) * Math.min(1, dt * 9), q = t * 26;
+    this.tor.rotation.set(-r * .95 + (run ? Math.sin(q) * .1 : 0), 0, 0); this.tor.position.y = .07 + r * .05 + (run ? Math.abs(Math.sin(q)) * .025 : 0); this.hd.rotation.set(r * .8 + Math.sin(t * 13) * .03, Math.sin(t * 1.7) * .25 * r, 0);
+    this.feet.forEach((f, i) => f.position.z = (i < 2 ? .11 : -.06) + (run ? Math.sin(q + (i % 3 ? 3.1 : 0)) * .035 : 0)); this.tail.forEach((j, i) => { j.rotation.y = Math.sin(t * (run ? 14 : 2.5) - i * .8) * .22; j.rotation.x = i ? .1 : r * .9 });
   }
 }
 // Robed cast for cutscenes: same rig, skirt instead of legs
