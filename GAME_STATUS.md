@@ -4,6 +4,9 @@
 Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 
 ## Done
+- Look: photoreal, all made in code. Physical materials, torch and moon shadows, light probes, floor reflections, contact shade, bloom, lit haze, film grade
+- Physics: true gravity (9.81), same leap reach as before. Ragdolls, loose and breakable urns, rubble, dropped blades, cloth banners, capes and sash, sparks that bounce
+- People: sculpted skinned bodies, grown hair, beards, brows, lashes. Every guard and captain has his own face, build, beard and dress
 - Movement: run, leap, hop, careful step, crouch, auto ledge grab, climb, hang, drop
 - Orbit camera with wall collision
 - Level 1: falling floor, spikes, crumbling tiles (0.35 s shake), blade, presses, timed gate, potions, guard, exit door
@@ -21,7 +24,7 @@ Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 - Shared rooms: one blade strikes at a time, the rest circle. The gate opens when all have fallen
 - Tower look: open roofs, stars, moonlit arches, banners, columns
 - Title: continue, new game, level shelf (reached levels only). Clock and lives saved at each level start
-- Uneven torch flicker, lights fade between torches, dust motes, landing dust
+- Shader fire, uneven flicker, lights fade between torches, dust motes, landing dust
 - Smoothed look, landing dip, leap zoom, 0.1 s late-jump grace. Touch: floating stick, view follows the run, short buzz
 - Feather potion (pale): 12 s slow fall, long leaps, no fall damage, bar under the clock. Regrows when it ends
 - Life potion (gold): +1 max life, kept between levels. Levels flow on through a cutscene; clock, lives and blade carry over
@@ -29,8 +32,8 @@ Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 - HUD, 60:00 clock, checkpoints, death/restart, pause
 - Synth music and SFX, mute
 - Keyboard/mouse and touch, one key per action: Space jump/grab, W/S climb/drop, E take, LMB/RMB sword/parry, R sheathe, Esc pause, M mute
-- Retro look: all matte, pixel stone/wood/cloth, vertex shading, stepped trims, barred arches, pixel torches fixed to walls
-- Hero: lean male acrobat, open saffron vest, white harem trousers, red sash, dark boots. Guard: crimson/gold, scimitar
+- Palace: ashlar, honed slabs, star tiles, carved stucco, cedar beams, mouldings, columns, pointed arches, lattices, rugs
+- Hero: lean male acrobat, blond, all in white (open vest, harem trousers, sash, wrist wraps), barefoot. Guard: crimson/gold, scimitar
 - Captain: teal/silver, 4 lives, faster, double cuts. Armoured guard: iron plate, closed helm, 4 lives, hits for 2; steel skids off unless he is parried or has just swung. Skeleton: bronze cap, green eyes. Shadow: black, violet halo
 - Red triangle lives, bottom-left
 - In-level scenes (theft, shove, mouse): letterbox, clock stopped, same skip keys
@@ -39,10 +42,14 @@ Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 ## Files
 - `js/game.js` loop, hero, guard, traps, in-level scenes (`roll`), input
 - `js/levels.js` maps, traps, foes, checkpoints, hints, tints
-- `js/world.js` builds a level, collision, props
-- `js/actor.js` rigs, poses
+- `js/world.js` builds a level, collision, props, light probes
+- `js/mat.js` surfaces, shared shader, geometry kit, fire
+- `js/post.js` frame: reflections, shade, bloom, haze, grade, adaptive resolution
+- `js/body.js` sculpts people. New face or dress: `LOOKS`
+- `js/actor.js` skeletons, poses
+- `js/phys.js` ragdoll, cloth, rigid bodies
 - `js/cine.js` cutscene set, shots, captions. Preview: open `#level`, `#win`, `#lost`, press Start. `#2` to `#12` start at a level
 - `js/audio.js` music, SFX
 
 ## Next
-- Real-phone tuning. New level: add to `levels.js`; the last one plays the reunion
+- Real-phone and weak-GPU tuning (phones: smaller textures, one torch shadow, fewer strands). New level: add to `levels.js`; the last one plays the reunion
