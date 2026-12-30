@@ -42,7 +42,7 @@ export class Actor {
     const h = new T.Sprite(new T.SpriteMaterial({ map: glow, color: 0x5a22d8, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: .3 })); h.position.y = 1; h.scale.set(2.2, 3, 1); this.g.add(h); return this;
   }
   fall(hit = V(0, 0, 0), run = V(0, 0, 0)) { this.rag = new Ragdoll(this, hit, run) }
-  rise() { this.rag = null; this.hy = .9; for (const n of ['hip', 'tor', 'ch', 'hd']) this[n].rotation.set(0, 0, 0); this.hip.position.set(0, .9, 0); for (const k of this.cloth) k.live = false }
+  rise() { this.rag = null; this.hy = .9; for (const n of ['hip', 'tor', 'ch', 'hd', 'la', 'lf', 'lh', 'ra', 'rf', 'rh', 'lt', 'ls', 'lo', 'rt', 'rs', 'ro']) this[n].rotation.set(0, 0, 0); this.hip.position.set(0, .9, 0); for (const k of this.cloth) k.live = false }
   // s: pose name, v: ground speed, fast: blend rate. Stride length follows speed, hips ride on the straighter leg
   pose(s, v, dt, fast = 12) {
     if (this.rag) { this.rag.step(dt); this.rag.apply(); return this.drape(dt) } const q = P[s] || P.idle, c = this.cur, E = k => 1 - exp(-k * dt), e = E(fast); this.t += dt; for (let i = 0; i < 14; i++) c[i] += (q[i] - c[i]) * e;

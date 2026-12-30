@@ -1,5 +1,5 @@
 # Status
-**3DPoP1. Original hero, level, art, music. Keep it that way.**
+**3DPoP1. Original hero, art, music. Keep it that way. Level 1 follows the classic map, tile for tile.**
 
 Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 
@@ -9,7 +9,8 @@ Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 - People: sculpted skinned bodies, grown hair, beards, brows, lashes. Every guard and captain has his own face, build, beard and dress
 - Movement: run, leap, hop, careful step, crouch, auto ledge grab, climb, hang, drop
 - Orbit camera with wall collision
-- Level 1: falling floor, spikes, crumbling tiles (0.35 s shake), blade, presses, timed gate, potions, guard, exit door
+- Level 1: nine stacked storeys, 90 tiles long. Loose tiles (fall underfoot or when bumped from below), deadly spikes (step or leap), five timed gates, red plates that slam them, blade far west, two guards nobody slips past, gold plate opens the exit. Standing jump at an edge, facing out: swing up a floor
+- Fixed: hero (and foes) ran on folded, floating legs after a death. `rise()` now straightens every joint the ragdoll bent
 - Level 2, halls: two-way gates (one plate opens, one shuts), red gate on a timer, two captains, two hidden lives
 - Level 3, chasms: timed leap run, stones that come and go, skeleton. Steel only shoves it; knock it into the pit, it mends below
 - Level 4, upper chambers: running leap through the mirror splits off the Shadow (slow motion, sting). It mirrors your steps across the chasm to press plates. Two captains
@@ -41,7 +42,7 @@ Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 
 ## Files
 - `js/game.js` loop, hero, guard, traps, in-level scenes (`roll`), input
-- `js/levels.js` maps, traps, foes, checkpoints, hints, tints
+- `js/levels.js` maps (`side()`: drawn from the side, one row per storey), traps, foes, checkpoints, hints, tints
 - `js/world.js` builds a level, collision, props, light probes
 - `js/mat.js` surfaces, shared shader, geometry kit, fire
 - `js/post.js` frame: reflections, shade, bloom, haze, grade, adaptive resolution

@@ -4,38 +4,35 @@
 // theft: opening the gate sends the Shadow to an item. ambush: it waits over the pit. mouse: zone that locks the hero in
 // Foes sharing a gate must all fall. tower: moonlight, stars. ghosts: [x, z, y, 1 = solid upright, else upside down]. shade, king: finale zones
 const PI = Math.PI, E = PI / 2, TEAL = 0x30d0b0, VIOLET = 0xb060ff, RED = 0xff5040;
-export const LEVELS = [{
-  song: 'play', start: [2, 2, E],
-  keys: { a: [0, 5], s: [0, 9], c: [4, 9], B: [2, 9], q: [-3, 5], k: [-4, 5, 1], K: [0, 9, 1] },
-  map: `
-###########c############
-#cccssccc#ccc###########
-#cccssccccccccccccccccc#
-#cccssccc#ccc#####ccccc#
-####a#############ccccc#
-####a#############ccccc#
-##aaaaaa#####aaaa#ccccc#
-##aaaaaaaaaaaaaaa#ccccc#
-##aaaaaa#####aaaa#ccccc#
-##aaaaaa#####aaaa##c####
-##q###########k####K####
-##q###########k####K####
-##a###########a####c####
-#aaa##########a####c####
-#aaa#########ssssBccc###
-#aaa#########ssssBccc###
-#aaa#########ssssBccc###
-########################`,
-  lamps: [[2,1,0,-1],[1,3,-1,0],[7,1,0,-1],[10,1,-1,0],[12,3,0,1],[4,4,-1,0],[2,6,0,-1],[6,6,0,-1],[3,9,0,1],[7,9,1,0],[10,7,0,-1],[13,6,0,-1],[16,9,1,0],[2,13,-1,0],[1,15,-1,0],[3,16,0,1],[14,12,-1,0],[13,15,-1,0],[15,14,0,-1],[16,16,0,1],[19,16,0,1],[20,14,1,0],[19,13,1,0],[18,5,-1,0],[22,3,1,0],[22,7,1,0],[20,2,0,-1],[15,2,0,-1],[14,2,0,1]],
-  urns: [[1.2, 1.2, 4], [7.7, 1.25, 4], [2.2, 9.7, 0], [7.7, 6.2, 0], [7.4, 6.3, 0], [13.2, 9.7, 0], [1.25, 16.7, 0], [3.7, 13.3, 0], [13.3, 16.7, 0], [22.7, 8.7, 4], [18.3, 8.7, 4], [12.7, 1.3, 4]],
-  gates: { run: [14, 13, 0], back: [9, 2, 1], ward: [17, 2, 1] }, door: 11,
-  plates: [[15, 8, { up: 'run', t: 3 }], [15, 15, { up: 'run', t: 3 }], [10, 1, { up: 'back' }], [7, 2, { up: 'door' }]],
-  slabs: [[4, 2, 4], [5, 2, 4], [2, 10, 0], [2, 11, 0], [19, 10, 4], [19, 11, 4]], traps: [[4, 5], [16, 7], [14, 2]], presses: [[9, 7, 0], [11, 7, 1.1]],
-  items: [[2, 15, 'sword'], [2, 10, 'bad'], [13, 9, 'heal'], [20, 15, 'bad'], [12, 3, 'heal']],
-  foes: [['guard', 20, 4, PI, [18, 2, 22, 8], 'ward']],
-  cps: [[1, 13, 3, 15, [2, 14, PI], g => g.H.sword], [2, 6, 7, 9, [5, 8, E], g => g.first], [13, 14, 16, 16, [14, 15, E]], [10, 1, 13, 3, [12, 2, -E]]],
-  hints: [[1, 1, 3, 3, 'WASD: run. Mouse: look. Space: jump', 'Left: run. Right: look', g => g.spent < 6], [4, 4, 4, 4, 'Hold Shift: step past spikes', 'Hold Use: step past spikes'], [7, 7, 8, 7, 'Presses. Time it.'], [2, 8, 2, 9, 'Run + Space: leap', 'Run + Jump: leap', g => !g.H.sword], [15, 8, 15, 8, 'Gate is closing. Run south!'], [13, 14, 16, 16, 'Space: jump, grab. W: climb', 'Jump: grab. Stick up: climb'], [10, 1, 12, 3, 'The last plate is west.', '', g => g.G.door.o < .1]]
-}, {
+// Side view: a row is a 3 m storey, a character a 2 m tile, halls run east two tiles deep. Notes below use [tile, storey]
+// # wall, space open, _ floor, P columns, L loose, ^ spikes, d rubble, o potion, S blade
+const side = (map, { gates, plates, foes, lamps, cps, hints, start, title, door, urns, ...o }) => {
+  const rows = map.split('\n').slice(1), n = rows.length, Y = s => (n - 1 - s) * 3, w = Math.max(...rows.map(r => r.length)), hall = [], all = (c, f) => rows.flatMap((r, s) => [...r].flatMap((q, x) => q === c ? f(x, s) : []));
+  for (let x = 0; x < w; x++) { const l = []; let k = null; for (let s = n - 1; s >= 0; s--) { const c = rows[s][x] || '#'; if (c === '#') k = null; else if (k && ' L'.includes(c)) k[1] = Y(s) + 2.7; else l.push(k = [Y(s), Y(s) + 2.7]) } hall.push(l) }
+  const wall = hall.map(() => []), porch = wall.map((_, x) => x === door ? hall[x] : []), spot = ([x, s, a]) => [x, 1.5, a, Y(s)], zone = ([a, s, b]) => [a, 1, b, 2], keyed = c => new Set(all(c, (x, s) => [x + ',' + Y(s)]));
+  return { side: 1, grid: [porch, hall, hall, wall], door, posts: keyed('P'), rubble: keyed('d'), start: spot(start), title: spot(title), gates: Object.fromEntries(Object.entries(gates).map(([k, [x, s, c]]) => [k, [x, 1.5, 1, c, Y(s)]])), plates: plates.map(([x, s, q]) => [x, 1.5, { ...q, y: Y(s) }]),
+    slabs: all('L', (x, s) => [[x, 1.5, Y(s)]]), traps: all('^', (x, s) => [[x, 1, Y(s)], [x, 2, Y(s)]]), items: [['o', 'heal'], ['S', 'sword']].flatMap(([c, k]) => all(c, (x, s) => [[x, 1.5, k, Y(s)]])), lamps: lamps.map(([x, s]) => [x, 1, 0, -1, Y(s)]), urns: urns.map(([x, s]) => [x, 1.3, Y(s)]),
+    foes: foes.map(([k, x, s, a, x0, x1]) => [k, x, 1.5, a, [x0, 1, x1, 2], , , Y(s)]), cps: cps.map(([q, to, ok]) => [...zone(q), spot(to), ok, Y(q[1])]), hints: hints.map(([q, t, u, ok]) => [...zone(q), t, u, ok, Y(q[1])]), ...o };
+};
+export const LEVELS = [side(`
+#    Po___P ###################   _____PP________PP______ __   _____##
+P    ######dP ##########  P__PP___PLL###################P ##___P #####
+P    ########_P^__L_P__Pdd######PoP__###############_o_LPd######dPL__#
+P    P_____LL_  _P__            __PLLP__      _______ P____P  ####  ############_        #
+P    P___PP__#  ####_____L______P_P  ###___L _P__#### ######__P__P__P_P________PP________#
+#_S_dP #######^ ######### #######LP__P_####  ########^^
+#  __PdP ###### ######### #######_Po_  ####  
+#  #####dPP___P^P__PP__P   #########P  ####   
+#^^#####################__d##########^^PP_P_d_`, {
+  song: 'play', sky: 2.2, fog: [0x04060a, 11, 46], start: [61, 1, E], title: [81, 4, E], door: 85,
+  lamps: [[8, 0], [44, 0], [46, 0], [52, 0], [54, 0], [28, 1], [32, 1], [33, 1], [61, 1], [62, 1], [17, 2], [22, 2], [35, 2], [53, 2], [67, 2], [9, 3], [18, 3], [38, 3], [51, 3], [58, 3], [7, 4], [8, 4], [21, 4], [23, 4], [31, 4], [41, 4], [42, 4], [48, 4], [61, 4], [64, 4], [74, 4], [76, 4], [83, 4], [87, 4], [3, 5], [36, 5], [4, 6], [36, 6], [12, 7], [13, 7], [18, 7], [22, 7], [25, 8], [41, 8]],
+  urns: [[60.3, 1], [62.6, 1], [66.7, 4], [56.4, 3], [29.5, 4], [30.4, 4], [7.5, 3], [11.4, 4], [1.4, 5], [42.4, 0], [88.6, 4], [73.4, 4]],
+  gates: { g1: [49, 3, TEAL], g2: [39, 3, VIOLET], g3: [19, 3, 0x60d040], g4: [55, 0, 0x40a0ff], g5: [59, 0, 0xffc030] },
+  plates: [[46, 3, { up: 'g1', t: 6 }], [52, 3, { up: 'g1', t: 6 }], [32, 3, { up: 'g2', t: 8 }], [47, 4, { up: 'g2', t: 9 }], [13, 3, { up: 'g3', t: 7 }], [27, 4, { up: 'g3', t: 8 }], [24, 4, { down: 'g3' }], [52, 0, { down: 'g5' }], [54, 0, { up: 'g4', also: 'g5', t: 6 }], [56, 0, { up: 'g5', t: 6 }], [80, 3, { up: 'door' }]],
+  foes: [['guard', 47, 0, -E, 41, 51], ['guard', 78, 4, -E, 69, 87]],
+  cps: [[[60, 4, 67], [62, 4, -E], g => !g.H.sword], [[60, 4, 67], [64, 4, E], g => g.H.sword], [[50, 3, 52], [51, 3, -E]], [[45, 4, 48], [48, 4, -E]], [[37, 3, 38], [38, 3, -E]], [[28, 4, 33], [30, 4, -E]], [[16, 3, 18], [17, 3, -E]], [[5, 3, 10], [8, 3, -E]], [[1, 5, 5], [3, 5, E], g => g.H.sword], [[6, 4, 11], [8, 4, E], g => g.H.sword], [[27, 1, 33], [31, 1, E]], [[35, 0, 38], [37, 0, E]], [[81, 4, 88], [83, 4, E]]],
+  hints: [[[60, 1, 63], 'WASD: run. Mouse: look. Go east', 'Left: run. Right: look. Go east'], [[64, 2, 65], 'Cracked tiles fall.'], [[61, 4, 70], 'A guard, east. The blade lies far west.', '', g => !g.H.sword], [[60, 4, 60], 'Space: jump, grab. W: climb', 'Jump: grab. Stick up: climb', g => !g.H.sword], [[54, 3, 57], 'Run + Space: leap', 'Run + Jump: leap'], [[50, 3, 52], 'Plates lift gates of their colour. Not for long!'], [[45, 4, 48], 'Violet gate, west. Run!', '', g => !g.H.sword], [[26, 4, 31], 'Red plates slam gates. Leap over!', '', g => !g.H.sword], [[5, 3, 7], 'The blade is below. C at the edge: hang', 'The blade is below. Duck at the edge: hang', g => !g.H.sword], [[11, 4, 12], 'Jump: loose tiles drop from below', '', g => g.H.sword && g.W.slabs.some(s => s.t < 0 && s.x < 26 && s.y > 14)], [[36, 7, 36], 'At the edge, face out. Space: swing up', 'At the edge, face out. Jump: swing up'], [[13, 2, 17], 'Hold Shift: step past spikes', 'Hold Use: step past spikes'], [[81, 4, 88], 'The gold plate, up west, opens the door.', '', g => !g.G.door.up]]
+}), {
   song: 'halls', start: [13, 23, PI], tint: [0xb4d0bc, 0xa8c0b0], sky: 2.2, fog: [0x020605, 10, 40],
   keys: { a: [0, 5], e: [0, 7], h: [0, 10], m: [2, 10], u: [4, 10], K: [-4, 10, 1] },
   map: `
