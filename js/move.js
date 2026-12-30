@@ -3,7 +3,7 @@ import { C, tile, ground, hit, shut, knock, pin, exit, traps } from './world.js'
 import { turning, skidding, stepped, skidded } from './anim.js';
 // Movement goes by the tile: every run, leap and climb ends on a tile centre. Timings are measured, not guessed
 const { abs, sign, min, max, sin, PI, sqrt } = Math, clamp = (v, a, b) => max(a, min(b, v)), soft = k => (k = clamp(k, 0, 1), k * k * (3 - 2 * k));
-const RUN = 5.2, G = 9.81, HANG = 2.02, TURN = .42, RISE = .28, CLIMB = 1.25, LEAP = [[2, .5, .25], [3, .58, .5], [3, .6, .3]]; // tiles, seconds, height: standing, running, standing at the brink
+const RUN = 5, G = 9.81, HANG = 2.02, TURN = .42, RISE = .28, CLIMB = 1.25, LEAP = [[2, .5, .25], [3, .58, .5], [3, .6, .3]]; // tiles, seconds, height: standing, running, standing at the brink
 export const H = { p: { x: 0, y: 0, z: Z }, f: 1, st: 'run', mode: 'stand', t: 0, hp: 3, sword: false, armed: false, pose: 'idle' };
 export function mover(g) {
   const { I, tap } = g, p = H.p, used = k => tap[k] > 0 && (tap[k] = 0, true); let key = '', dir = 0, pend = 0, pt = 0, wasUse = false;
@@ -29,11 +29,11 @@ export function mover(g) {
         if (use) { if (H.edge === H.f) { if (H.fresh !== key && free(n, y - 2.2, 1.6)) { mode('down', 10 / 12); H.l = { n: i, y, d: -H.f, x: C(i) + H.f * 1.36 }; g.sfx('grab') } return } H.fresh = key; if (!way(i, H.f, y)) return; go(floor(n, y) ? C(n) : C(i) + H.f * .62, 1.7); H.edgeTo = floor(n, y) ? 0 : H.f; return }
         H.edgeTo = 0; if (way(i, H.f, y)) go(C(n)); else if (!held) g.sfx('step') }
     } else if (m === 'go') {
-      if (H.t < .02) H.x0 = p.x; const left = (H.goal - p.x) * H.f, e = tile(H.goal);
+      if (H.t < .02) { H.x0 = p.x; H.D = .35 + .45 * abs(H.goal - p.x) } const left = (H.goal - p.x) * H.f, e = tile(H.goal);
       if (H.cap > 2 && dir === -H.f && H.sp > 4 && left > .3 && floor(e, y) && floor(tile(p.x), y) && !traps.some(t => t.i === e && abs(t.y - y) < .1)) { H.x0 = p.x; pend = 0; g.sfx('step'); return mode('skid', 13 / 12) }
       if (H.cap > 2 && used('jump')) { if (H.sp > 2.6) { pend = 0; return leap(1) } H.sp = 0; return mode('crouch', .17) }
-      if (H.cap > 2 && !use && dir === H.f && left < .8 && way(tile(H.goal), H.f, y)) H.goal = C(tile(H.goal) + H.f);
-      H.sp = min(H.cap, H.sp + 13 * dt, sqrt(34 * max(0, abs(H.goal - p.x))) + .25); const s = min(left, H.cap > 2 ? H.sp * dt : H.t >= 1 ? left : max(0, abs(H.goal - H.x0) * stepped(H.t) - abs(p.x - H.x0))); p.x += H.f * s; H.v = H.cap > 2 ? H.sp : s / dt; H.foot = (H.foot || 0) + s; if (H.foot > 1.4) { H.foot = 0; if (H.cap > 2) g.sfx('step') }
+      if (H.cap > 2 && !use && dir === H.f && left < 1.15 && way(tile(H.goal), H.f, y)) H.goal = C(tile(H.goal) + H.f);
+      H.sp = min(H.cap, H.sp + (4 + 9 * min(1, H.t * 5)) * dt, sqrt(22 * max(0, abs(H.goal - p.x))) + .12); const s = min(left, H.cap > 2 ? H.sp * dt : H.t >= H.D ? left : max(0, abs(H.goal - H.x0) * stepped(H.t / H.D) - abs(p.x - H.x0))); p.x += H.f * s; H.v = H.cap > 2 ? H.sp : s / dt; H.foot = (H.foot || 0) + s; if (H.foot > 1.4) { H.foot = 0; if (H.cap > 2) g.sfx('step') }
       if (foe && !H.sword && (foe.x - p.x) * H.f > 0 && abs(foe.x - p.x) < 1.2) return stand(); const c = tile(p.x);
       if (H.v > 2 && traps.some(t => t.i === c && abs(t.y - y) < .1 && abs(t.x - p.x) < .7)) { p.x = C(c); pin(c); return g.die('pierced') }
       if (!floor(c, y) && abs(p.x - C(c)) < .82) { const gave = abs(p.x - C(c)) < .7; fallTo(C(c)); if (gave) H.top -= S; H.late = H.cap > 2 ? .13 : 0; return }
@@ -42,7 +42,7 @@ export function mover(g) {
     } else if (m === 'turn') { H.yaw = H.f * (PI / 2 - turning(H.t)); if (H.t >= TURN) { H.yaw = H.f * PI / 2; stand() } }
     else if (m === 'skid') { H.v = 2; p.x = H.x0 + (H.goal - H.x0) * skidded(H.t); H.yaw = H.f * (PI / 2 + skidding(H.t)); if (H.t >= H.dur) { p.x = H.goal; H.f = -H.f; H.yaw = H.f * PI / 2; H.edgeTo = 0; g.swing(); const n = tile(p.x); if (dir === H.f && way(n, H.f, y)) { go(C(n + H.f)); H.sp = 3 } else stand() } }
     else if (m === 'away') { if (H.t >= H.dur) { H.armed = false; const c = C(i); if (abs(c - p.x) > .05) H.f = sign(c - p.x); H.yaw = H.f * PI / 2; H.sp = H.edgeTo = 0; H.goal = c; mode('go'); H.cap = 1.7; key = '?' } }
-    else if (m === 'land' || m === 'take') { if (H.t >= H.dur) { if (m === 'take') H.armed = false; stand() } }
+    else if (m === 'land' || m === 'take') { if (m === 'land' && dir && H.t > (H.dur > 1.5 ? 1.7 : .5) && H.t < H.dur) { H.t = H.dur; pend = dir } if (H.t >= H.dur) { if (m === 'take') H.armed = false; stand() } }
     else if (m === 'crouch') { if (H.t >= H.dur) leap(0) }
     else if (m === 'dip') { if (H.t >= H.dur) { const l = ledge(); H.st = 'climb'; if (l) { H.l = l; mode('rise', RISE) } else mode('hop', .56); H.from = { ...p }; g.sfx('jump') } }
     else if (m === 'down') { const l = H.l, k = H.t / H.dur, b = soft(k * 1.5), c = soft(k * 2 - 1); H.yaw = H.f * PI / 2 * (1 - 2 * soft(k * 1.6)); p.x = C(l.n) + H.f * (.62 + .74 * b); p.y = l.y - HANG * c; if (k >= 1) hang(l, false) }
@@ -66,7 +66,7 @@ export function mover(g) {
     H.nograb -= dt; H.vy = max(-15, H.vy - G * dt); let gx = H.gx, l = null; const i = tile(p.x), n = i + H.f;
     if (I.use && H.nograb <= 0) { const y = ground(C(n), p.y + HANG + .35); if (y > p.y + 1.2 && free(n, y, 1.4) && !hit(p.x, p.y + 1, .6)) l = { n, y, d: H.f, x: C(i) + H.f * .64 }; gx = C(i) + H.f * .64 }
     if (H.carry && !l) { const q = tile(p.x + H.f * 1.3); if (q === i || !hit(C(q), p.y + .05, 1.6)) gx = H.gx = (H.carry - p.x) * H.f > 0 ? H.carry : H.gx; else { H.carry = 0; H.gx = gx = C(i) } }
-    const q = gx - p.x; p.x += sign(q) * min(abs(q), (H.carry ? 7.5 : 3.4) * dt); const y = p.y + H.vy * dt; if (l && y <= l.y - HANG && abs(p.x - l.x) < .3) return hang(l, false); const f = ground(p.x, p.y + .05); if (y <= f) land(f, H.top - f); else p.y = y;
+    const q = gx - p.x; p.x += sign(q) * min(abs(q), H.carry ? 7.5 * dt : min(4.6, abs(q) * 6 + .25) * dt); const y = p.y + H.vy * dt; if (l && y <= l.y - HANG && abs(p.x - l.x) < .3) return hang(l, false); const f = ground(p.x, p.y + .05); if (y <= f) land(f, H.top - f); else p.y = y;
   }
   function grip() {
     const l = H.l, m = H.mode, k = H.t / (H.dur || 1);

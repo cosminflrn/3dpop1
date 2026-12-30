@@ -1,8 +1,10 @@
 import * as T from 'three';
 import { flat } from './art.js';
-import { SEQ, FRAME, FPS, tilt, bare } from './anim.js';
+import { SEQ, sample, stride, planted, fallen, tilt, bare } from './anim.js';
 const { sin, exp, min, max, PI } = Math;
 // Figures in flat inks: a few soft shapes on a skeleton
+// Off the ground, sliding on purpose, and moves that change fast
+const AIR = new Set(['fall', 'fly', 'leap', 'up', 'hop', 'hang', 'still', 'climb', 'down', 'die', 'flat', 'spiked', 'stairs']), STILL = new Set(['skid']), QUICK = { strike: 24, block: 26, hurt: 22, land: 20, hard: 20, settle: 18, drop: 18, up: 18, leap: 16, fly: 16, fall: 9 }, V = new T.Vector3();
 const tube = (a, n = 12) => new T.LatheGeometry(a.map(p => new T.Vector2(...p)), n), ball = (r, x = 1, y = 1, z = 1) => new T.SphereGeometry(r, 14, 10).scale(x, y, z), box = (x, y, z) => new T.BoxGeometry(x, y, z);
 // Blade: grip at the origin, points up
 export const sword = curved => { const g = new T.Group(), b = flat(0xffffff, .78, { side: 2 }), h = flat(0xd08a28, .7), add = (q, m, y, r = 0) => { const o = new T.Mesh(q, m); o.position.y = y; o.rotation.z = r; g.add(o) }; if (curved) { const s = new T.Shape(); s.moveTo(-.022, .06); s.quadraticCurveTo(-.09, .5, .16, .93); s.quadraticCurveTo(.03, .5, .03, .06); add(new T.ExtrudeGeometry(s, { depth: .012, bevelEnabled: false, curveSegments: 8 }).translate(0, 0, -.006), b, 0) } else { add(tube([[0, 0], [.024, .02], [.02, .7], [0, .84]], 4).scale(1, 1, .4), b, .05) } add(box(.17, .03, .035), h, .045); add(tube([[0, -.14], [.024, -.13], [.016, -.1], [.018, .04]], 8), h, 0); return g };
@@ -26,20 +28,46 @@ export class Person {
     else { A(this.hd, ball(1, .09, .092, .1), hair, 0, .158, -.022, .74); A(this.hd, ball(1, .078, .07, .05), hair, 0, .095, -.062, .74); A(this.hd, ball(1, .072, .03, .05), hair, .008, .222, .042, .74); for (const s of [1, -1]) A(this.hd, box(.012, .05, .035), hair, s * .078, .13, .015) }
     this.sw = sword(G); this.sw.position.set(0, -.05, .01); this.sw.rotation.x = 1.65; if (G) for (const o of this.sw.children) o.rotation.y = -PI / 2; this.rh.add(this.sw); g.traverse(o => o.frustumCulled = false);
     if (!G) { const f = this.fl = new T.Group(), q = flat(0xc8d4e8, .8); f.add(new T.Mesh(ball(.07), q), new T.Mesh(tube([[.025, .05], [.025, .13], [.035, .14]], 8), q)); f.position.y = -.1; this.lh.add(f) }
-    for (const o of [this.tor, this.ch]) o.rotation.order = 'YXZ'; this.t = 0; this.rise();
+    for (const o of [this.tor, this.ch]) o.rotation.order = 'YXZ'; this.t = G ? 1.7 : 0; this.rise();
   }
-  rise() { this.cur = [...FRAME[15], 0]; this.key = ''; this.snap = true }
-  // Hip to the drawn frame, then hold: every drawing is met in full. at: root x, y, facing, and how far the lip gives way to the root
+  rise() { this.off = new Array(18).fill(0); this.vel = this.off.slice(); this.last = null; this.key = ''; this.snap = true; this.v = this.acc = this.idle = this.grip = this.sink = 0; this.feet = [-1, 1].map(s => ({ s, on: false, step: 0, x: 0, z: 0, y: 0, ox: 0, oz: 0, oy: 0 })) }
+  // s, t: drawn move and place in it. v: ground speed. at: root, facing, ledge
   play(s, t, dt, v, at) {
-    const [fr, ahead, up] = SEQ[s], i = max(0, min(fr.length - 1, t | 0)), f = fr[i], key = s + i, c = this.cur, o = this.at; this.t += dt;
-    if (o && !this.snap && (o.f !== at.f || o.led !== !!up)) { c[17] = (o.x + o.f * this.x - at.x) * at.f; c[0] += o.y - at.y; this.key = '' } this.at = { x: at.x, y: at.y, f: at.f, led: !!up };
-    if (key !== this.key) { this.key = key; this.from = c.slice(); this.u = 0; const q = this.to = [...FRAME[f], (ahead?.[i] || 0) / 100]; if (up) q[0] = up[i] / 100 }
-    this.u = this.snap ? 1 : min(1, this.u + dt * FPS * 1.4); this.snap = false; for (let k = 0; k < 18; k++) c[k] = this.from[k] + (this.to[k] - this.from[k]) * this.u;
-    const [hy, tor, ch, hd, tw, ra, rb, re, la, lb, le, rt, rk, lt, lk, ro, lo, z] = c, x = this.x = at.mix ? z + (at.to - z) * at.mix : z; this.g.position.set(at.x + at.f * x, at.y, at.z); this.hip.position.y = hy;
-    this.tor.rotation.set(tor, tw * .45, 0); this.ch.rotation.set(ch, tw * .55, 0); this.hd.rotation.x = hd; this.ra.rotation.set(-ra, 0, -rb); this.rf.rotation.x = -re; this.la.rotation.set(-la, 0, lb); this.lf.rotation.x = -le;
-    this.rt.rotation.set(-rt, 0, -.03); this.rs.rotation.x = rk; this.ro.rotation.x = ro; this.lt.rotation.set(-lt, 0, .03); this.ls.rotation.x = lk; this.lo.rotation.x = lo;
-    this.sw.rotation.x = tilt(f) - tor - ch + ra + re; this.sheathed = bare(f); if (this.fl) { this.fl.visible = s === 'drink' && i < 19; this.fl.rotation.x = (i < 5 ? 0 : max(-2.3, (4 - i) * .45)) - tor - ch + la + le }
-    if (this.tails) this.tails.forEach((t, i) => t.rotation.set(-(.1 + min(1.1, v * .17)) + sin(this.t * (3 + v * 2) + i) * (.04 + v * .03), 0, .12 + tor * .3));
+    const S = SEQ[s], up = !!S[2], gait = s === 'run', o = this.at, c = gait ? stride(t, v) : sample(s, t), E = k => 1 - exp(-k * dt); this.t += dt;
+    if (s === 'fall') fallen(c, this.t, t, at.brace || 0);
+    let q = this.last; if (q && (o.f !== at.f || o.led !== up)) { q[17] = (o.x + o.f * this.x - at.x) * at.f; q[0] += o.y - at.y; this.pv[17] *= o.f * at.f; this.key = '' }
+    // A new move starts from where the body is and how fast it goes: the difference dies away, nothing snaps
+    if (this.snap) { this.off.fill(0); this.vel.fill(0); this.pv = this.off.slice(); for (const f of this.feet) f.on = false } else if (s !== this.key) for (let k = 0; k < 18; k++) { this.off[k] = q[k] - c[k]; this.vel[k] = max(-9, min(9, this.pv[k])) }
+    // Whatever the root does, the body keeps its own momentum
+    if (q && !this.snap && s !== this.key) { this.vel[17] = max(-9, min(9, (this.wx - (at.vx || 0)) * at.f)); this.vel[0] = max(-5, min(5, this.wy - (at.vy || 0))) }
+    this.key = s; const w = QUICK[s] || 13; for (let k = 0; k < 18; k++) { const a = this.vel[k] + w * this.off[k], e = exp(-w * dt); const x = (this.off[k] + a * dt) * e; this.vel[k] = (this.vel[k] - w * a * dt) * e; this.off[k] = x; c[k] += x }
+    if (q) for (let k = 0; k < 18; k++) this.pv[k] = (c[k] - q[k]) / dt; if (!AIR.has(s)) { const lo = c[12] > 1.4 ? .27 : .3; if (c[0] < lo) { c[0] = lo; this.vel[0] = max(0, this.vel[0]) } } this.last = c.slice(); const nx = at.x + at.f * c[17], ny = at.y + c[0]; if (q && !this.snap) { this.wx = (nx - this.nx) / dt; this.wy = (ny - this.ny) / dt } else this.wx = this.wy = 0; this.nx = nx; this.ny = ny; this.at = { x: at.x, y: at.y, f: at.f, led: up };
+    // Weight: lean into the speeding up, breathe while still
+    const acc = max(-14, min(14, (v - this.v) / dt)); this.v = v; this.acc += ((s === 'run' ? acc : 0) - this.acc) * E(9); this.idle += ((s === 'stand' || s === 'ready' || s === 'guard' ? 1 : 0) - this.idle) * E(4); const b = sin(this.t * 1.9) * this.idle, d = sin(this.t * .7) * this.idle;
+    let [hy, tor, ch, hd, tw, ra, rb, re, la, lb, le, rt, rk, lt, lk, ro, lo, z] = c; tor += this.acc * .013; hy += this.acc * .001 - .006 * this.idle + b * .003; ch += b * .022; hd -= b * .014 + this.acc * .009; ra += b * .018 + d * .02; la += b * .018 - d * .02; rb += b * .012; lb += b * .012;
+    const x = this.x = at.mix ? z + (at.to - z) * at.mix : z, g = this.g; g.position.set(at.x + at.f * x, at.y, at.z); g.rotation.y = at.yaw;
+    this.tor.rotation.set(tor, tw * .45, 0); this.ch.rotation.set(ch, tw * .55, d * .012); this.hd.rotation.set(hd, -tw * .8 + d * .05, 0); this.ra.rotation.set(-ra, 0, -rb); this.rf.rotation.x = -max(0, re); this.la.rotation.set(-la, 0, lb); this.lf.rotation.x = -max(0, le);
+    // Feet: a foot on the floor stays where it stands until it has to step
+    const sn = Math.sin(at.yaw), cs = Math.cos(at.yaw), gx = g.position.x, gz = at.z, free = AIR.has(s), wide = gait ? .6 : s === 'step' ? .5 : .15, hold = STILL.has(s), legs = [[rt, rk, ro], [lt, lk, lo]], R = [];
+    this.feet.forEach((f, i) => { const [t, k, o] = legs[i], n = k - t + o, by = hy - .43 * Math.cos(t) - .42 * Math.cos(t - k) - .066 * Math.cos(n) - .1 * Math.sin(n), bz = .43 * Math.sin(t) + .42 * Math.sin(t - k) - .066 * Math.sin(n) + .1 * Math.cos(n), bx = f.s * (.085 + d * .004), wx = gx + bx * cs + bz * sn, wz = gz - bx * sn + bz * cs, y = free ? by : max(0, by), low = !free && y < .055; f.n = max(-.35, n);
+      R.push([f, wx, wz, y, low]) });
+    R.forEach(([f, wx, wz, y, low], i) => { const other = this.feet[1 - i], put = (x, h, z) => { f.x = x; f.y = h; f.z = z }; if (gait) low = planted(t + i * .5, v); const free2 = free || !low && !f.step;
+      if (this.snap) { put(wx, y, wz); f.ox = f.oy = f.oz = 0; f.on = low; f.step = 0; return }
+      if (hold && !free) { f.step = 0; f.on = false }
+      if (free2 || hold) { if (f.on || f.step) { f.on = false; f.step = 0; f.ox = f.x - wx; f.oy = f.y - y; f.oz = f.z - wz } const e = exp(-(gait ? 16 : 11) * dt); f.ox *= e; f.oy *= e; f.oz *= e; put(wx + f.ox, max(free ? -9 : 0, y + f.oy), wz + f.oz); return }
+      if (f.step) { const T = gait ? .12 : s === 'strike' || s === 'adv' || s === 'ret' ? .13 : .24; f.step += dt / T; if (f.step >= 1) { put(wx, 0, wz); f.step = 0; f.on = true } else { const k = f.step * f.step * (3 - 2 * f.step); put(f.fx + (wx - f.fx) * k, max(f.fy * (1 - k), sin(f.step * PI) * min(.12, .03 + .25 * Math.hypot(wx - f.fx, wz - f.fz))), f.fz + (wz - f.fz) * k) } return }
+      if (!f.on) { f.on = true; f.ox = f.oy = f.oz = 0 } f.y *= exp(-22 * dt);
+      const far = Math.hypot(wx - f.x, wz - f.z); if (far > wide && !other.step || far > .55 || far > .035 && s === 'stand' && t > 9 && !other.step) { f.step = 1e-3; f.fx = f.x; f.fy = f.y; f.fz = f.z } });
+    this.snap = false;
+    // The hip gives when a planted leg would be too short, then two bones reach for the foot
+    const A = this.feet.map(f => { const dx = f.x - gx, dz = f.z - gz, lx = dx * cs - dz * sn - f.s * .085, lz = dx * sn + dz * cs, n = f.n; return [lx, f.y + .066 * Math.cos(n) + .1 * Math.sin(n), lz + .066 * Math.sin(n) - .1 * Math.cos(n), n] });
+    let need = 0; if (!free) A.forEach(([lx, ly, lz], i) => { if (this.feet[i].on) need = max(need, hy - ly - Math.sqrt(max(.04, .8464 * .8464 - lx * lx - lz * lz))) }); this.sink += (min(.13, need) - this.sink) * E(need > this.sink ? 40 : 12); hy -= this.sink; this.hip.position.y = hy;
+    A.forEach(([lx, ly, lz, n], i) => { const a = i ? 'l' : 'r', dy = hy - ly, h = Math.hypot(dy, lx), r = max(.12, min(.8495, Math.hypot(h, lz))), k = PI - Math.acos(max(-1, min(1, (.3613 - r * r) / .3612))), th = Math.atan2(lz, dy < 0 ? -h : h) + Math.acos(max(-1, min(1, (r * r + .0085) / (.86 * r)))); this[a + 't'].rotation.set(-th, 0, max(-.5, min(.5, Math.atan2(lx, max(.2, h))))); this[a + 's'].rotation.x = k; this[a + 'o'].rotation.x = max(-.8, min(1.1, n + th - k)) });
+    // Hands hold the lip
+    this.grip += ((at.grip || 0) - this.grip) * E(at.grip ? 26 : 16); if (this.grip > .01 && at.lip) { g.updateWorldMatrix(false, true); for (const [a, m] of [['r', -1], ['l', 1]]) { const q = this.ch.worldToLocal(V.set(at.lip.x + at.f * .05, at.lip.y + .035, at.z - at.f * m * .17)).sub(this[a + 'a'].position), r = max(.14, min(.585, q.length())), e = PI - Math.acos(max(-1, min(1, (.28 * .28 + .31 * .31 - r * r) / (2 * .28 * .31)))), u = Math.atan2(q.z, -q.y) - Math.acos(max(-1, min(1, (.28 * .28 + r * r - .31 * .31) / (.56 * r)))), w = this.grip, A = this[a + 'a'].rotation, F = this[a + 'f'].rotation, W = v => Math.atan2(sin(v), Math.cos(v)); A.x += W(-u - A.x) * w; A.z += (Math.asin(max(-.6, min(.6, q.x / r))) - A.z) * w; F.x += (-e - F.x) * w } }
+    const fr = S[0][max(0, min(S[0].length - 1, t | 0))]; this.tilt = this.tilt === undefined ? tilt(fr) : this.tilt + (tilt(fr) - this.tilt) * E(24); this.sw.rotation.x = this.tilt - tor - ch + ra + re; this.sheathed = bare(fr);
+    if (this.fl) { const i = t | 0; this.fl.visible = s === 'drink' && i < 19; this.fl.rotation.x = (i < 5 ? 0 : max(-2.3, (4 - i) * .45)) - tor - ch + la + le }
+    if (this.tails) { this.lag = (this.lag || 0) + (min(1.2, v * .19) - (this.lag || 0)) * E(6); this.tails.forEach((t, i) => t.rotation.set(-(.08 + this.lag) + sin(this.t * (3 + this.lag * 9) + i) * (.03 + this.lag * .13), 0, .12 + tor * .3)) }
   }
 }
 // First person: his own two arms, drawn over the world
