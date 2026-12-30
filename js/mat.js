@@ -55,7 +55,7 @@ S surf(vec2 u){
 float P[11]; void main(){ P[0] = 4.; P[1] = 4.; P[2] = 1.; P[3] = 1.; P[4] = .12; P[5] = .5; P[6] = .2; P[7] = 1.; P[8] = 1.; P[9] = 3.; P[10] = .12; S s = surf(v); if (pass < .5) { gl_FragColor = vec4(sqrt(clamp(s.c, 0., 1.)), clamp(s.h / .035, 0., 1.)); return; }
   float e = 1. / px, m = P[int(k + .5)] * e; vec2 g = vec2(surf(fract(v + vec2(e, 0.))).h - surf(fract(v - vec2(e, 0.))).h, surf(fract(v + vec2(0., e))).h - surf(fract(v - vec2(0., e))).h) / (2. * m); gl_FragColor = vec4(clamp(.5 + g * .25, 0., 1.), clamp(s.r, 0., 1.), clamp(s.a, 0., 1.)); }`;
 const V1 = () => new T.Vector3(1, 1, 1), none = new T.Data3DTexture(new Uint8Array(4), 1, 1, 1);
-export const U = { tA: { value: null }, tN: { value: null }, pA: { value: none }, pD: { value: none }, p0: { value: V1() }, pS: { value: V1() }, pK: { value: 0 }, uT: { value: 0 } };
+export const U = { tA: { value: null }, tN: { value: null }, pA: { value: none }, pD: { value: none }, p0: { value: V1() }, pS: { value: V1() }, pK: { value: 0 }, uT: { value: 0 }, uPx: { value: 0 } };
 let env = null; export let LOW = false;
 export function init(R, low) {
   LOW = low; const n = low ? 512 : 1024, sc = new T.Scene(), cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), m = new T.ShaderMaterial({ uniforms: { k: { value: 0 }, pass: { value: 0 }, px: { value: n } }, vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: BAKE, depthTest: false, toneMapped: false }); sc.add(new T.Mesh(new T.PlaneGeometry(2, 2), m));
@@ -71,7 +71,7 @@ attribute vec4 kd; varying vec4 vK;
 #ifdef REST
 attribute vec3 rest;
 #endif
-`, FP = `varying vec3 vR, vRn, vWp, vWn; precision highp sampler2DArray; precision highp sampler3D; uniform sampler2DArray tA, tN; uniform sampler3D pA, pD; uniform vec3 p0, pS; uniform float pK, uT; uniform vec4 uKd; uniform vec4 uRim;
+`, FP = `varying vec3 vR, vRn, vWp, vWn; precision highp sampler2DArray; precision highp sampler3D; uniform sampler2DArray tA, tN; uniform sampler3D pA, pD; uniform vec3 p0, pS; uniform float pK, uT, uPx; uniform vec4 uKd; uniform vec4 uRim;
 #ifdef VK
 varying vec4 vK;
 #endif
@@ -91,9 +91,29 @@ void surf(){
   if (st) { // Fine grain close up, broad stains far off
     vec4 a = sA, m = sM; vec3 r = vR * 2.7, RX = dFdx(r), RY = dFdy(r), l = vR * .11, LX = dFdx(l), LY = dFdy(l); sA = sM = vec4(0.); float am = k == 1. ? .12 : .4; if (w.x > .5) lay(r.zy, RX.zy, RY.zy, 2., 1., z, y, am); else if (w.y > .5) lay(r.xz, RX.xz, RY.xz, 2., 1., x, z, am); else lay(r.xy, RX.xy, RY.xy, 2., 1., x, y, am); float d = sA.g * sA.g; sA = vec4(0.); vec4 mm = sM; vec3 g = sG; if (w.x > .5) lay(l.zy, LX.zy, LY.zy, 2., 1., z, y, 0.); else if (w.y > .5) lay(l.xz, LX.xz, LY.xz, 2., 1., x, z, 0.); else lay(l.xy, LX.xy, LY.xy, 2., 1., x, y, 0.); float b = sA.g * sA.g; sA = a; sA.rgb *= (.55 + .72 * d) * (.62 + .66 * b); sM = m; sM.b *= .9 + .5 * (b - .5); sG = g; }
 }
-vec3 bump(vec3 n, float f){ float fd = smoothstep(.03, .006, max(length(dFdx(vR)), length(dFdy(vR)))); if (sK.x > 9.5) fd *= .35; if (fd <= 0.) return n; sG *= fd; vec3 a = dFdx(vViewPosition), b = dFdy(vViewPosition), R1 = cross(b, n), R2 = cross(n, a); float d = dot(a, R1); vec2 h = vec2(dot(sG, dFdx(vR)), dot(sG, dFdy(vR))); return normalize(abs(d) * n + sign(d) * (h.x * R1 + h.y * R2)); }
+vec3 bump(vec3 n, float f){ if (uPx > .5) return n; float fd = smoothstep(.03, .006, max(length(dFdx(vR)), length(dFdy(vR)))); if (sK.x > 9.5) fd *= .35; if (fd <= 0.) return n; sG *= fd; vec3 a = dFdx(vViewPosition), b = dFdy(vViewPosition), R1 = cross(b, n), R2 = cross(n, a); float d = dot(a, R1); vec2 h = vec2(dot(sG, dFdx(vR)), dot(sG, dFdy(vR))); return normalize(abs(d) * n + sign(d) * (h.x * R1 + h.y * R2)); }
 vec3 probe(vec3 n){ vec3 u = (vWp + vWn * .55 - p0) / pS; vec3 c = texture(pA, u).rgb, d = texture(pD, u).rgb * 2. - 1.; return c * max(.12, .62 + .8 * dot(n, d)); }
 `;
+// Pixel look: flat inks, hard light steps, one texel = 1/16 m of the world. Far off every pattern melts into its average, so nothing crawls
+const PX = `
+float ph(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+vec3 ink(vec3 a, vec3 b, float k){ return mix(a, b, clamp(k, 0., 1.)); }
+vec3 pixel(vec3 b, vec3 n, vec3 em){
+  float k = floor(sK.x + .5), dist = length(cameraPosition - vWp); vec3 g = normalize(vWn), a = abs(g); vec2 u = a.x > .7 ? vWp.zy : a.y > .7 ? vWp.xz : vWp.xy; bool world = k < 2.5 || k == 7.;
+  float w = max(length(dFdx(u)), length(dFdy(u))) * 16., far = smoothstep(.6, 1.6, w); vec2 t = floor(u * 16.) , q = mix((t + .5) / 16., u, far); float aa = max(w / 16., .0005);
+  if (k == 0. && a.y < .7) { // Dressed blocks, 2 m by 1 m
+    vec2 p = q * vec2(.5, 1.); float row = floor(p.y); p.x += .5 * mod(row, 2.); vec2 id = vec2(floor(p.x), row), c = abs(fract(p) - .5) * vec2(2., 1.); float d = length(max(c - vec2(.82, .32), 0.)) - .115, h = ph(id + 3.1), e = smoothstep(-aa * .5, aa * .5 + .001, d);
+    vec3 s = b * (h > .84 ? vec3(.58, .68, .78) : vec3(1.)); if (far < 1.) { float sp = ph(t + 7.) ; vec2 cr = (fract(p) - .5) * vec2(2., 1.); s *= 1. - (1. - far) * (.2 * step(.972, sp) + .28 * step(.7, ph(floor(t / 2.) + id)) * step(.62, ph(id + 9.)) * step(1.12, cr.x + cr.y * 1.4) - .12 * step(-.05, d) * step(0., cr.y)); } b = ink(s, vec3(.0035, .010, .027), e * mix(1., .75, far));
+  } else if (k == 1.) { // Flags: a seam per tile
+    vec2 c = abs(fract(q * .5 + .5) - .5) * 2.; float d = min(c.x, abs(q.y - 4.) + .02); b *= 1. - .55 * (1. - smoothstep(.035, .035 + aa, d)); if (far < 1.) b *= 1. - (1. - far) * .22 * step(.965, ph(t + 2.));
+  } else if (k == 2. && a.y < .99 && far < 1.) b *= 1. - (1. - far) * .16 * step(.965, ph(t + 11.));
+  else if (k == 7.) { vec2 c = abs(fract(q * 4.) - .5); float d = abs(c.x + c.y - .36), z = step(d, .13); b = ink(b, vec3(.35, .8, .66), z * (1. - far) + far * .4); }
+  vec3 L; if (world) L = a.x > .7 || g.y > .7 ? vec3(1.) : a.y > .7 ? vec3(.13, .19, .29) : a.z > .7 ? vec3(.27, .37, .5) : vec3(.7, .74, .8);
+  else { float d = dot(n, normalize(vec3(cameraPosition.x - vWp.x, 2.2, cameraPosition.z - vWp.z) / vec3(max(1., dist), 2.2, max(1., dist)))); L = vec3(d > .6 ? 1. : d > .15 ? .82 : .5); }
+  // Torchlight falls off in steps, broken up by texels
+  vec3 E = texture(pA, (vWp + g * .4 - p0) / pS).rgb; float l = clamp(sqrt(max(E.r, 0.)) * 1.15, 0., 1.), j = mix(ph(t * 1.7 + 5.) - .5, 0., max(far, world ? 0. : 1.)); l = mix(floor(l * 5. + .5 + j * .3) / 5., l, far * .5); vec3 c = b * L * mix(vec3(.38, .43, .55), vec3(1.12, 1.06, .98), l) + em * .6;
+  return c * (1. - smoothstep(13., 34., dist));
+}`;
 // k surface, r roughness (.5 = as drawn), m metal, s texture scale, e emissive strength, rim [r, g, b, k]
 export function mat(color, o = {}) {
   const { k = K.grain, r = .5, m = 0, s = 1, e = 0, rim, vk, pom, rest: rs, ...rest } = o, u = { uKd: { value: new T.Vector4(k, r, m, s) }, uRim: { value: new T.Vector4(...(rim || [0, 0, 0, 0])) } };
@@ -114,14 +134,15 @@ export function mat(color, o = {}) {
     #ifdef VK
       vK = kd;
     #endif`);
-    f('normal_pars_fragment', '#include <normal_pars_fragment>\n' + FP);
+    f('normal_pars_fragment', '#include <normal_pars_fragment>\n' + FP + PX);
     f('map_fragment', `
     #ifdef VK
       sK = vK;
     #else
       sK = uKd;
     #endif
-    surf(); diffuseColor.rgb *= sA.rgb;`);
+    if (uPx < .5) { surf(); diffuseColor.rgb *= sA.rgb; } else { sA = vec4(1.); sM = vec4(.5, .5, 1., 1.); sG = vec3(0.); }`);
+    f('color_fragment', '#include <color_fragment>\n vec3 pB = diffuseColor.rgb;');
     f('roughnessmap_fragment', 'float roughnessFactor = clamp(sK.y * 2. * sM.b, .045, 1.);'); f('metalnessmap_fragment', 'float metalnessFactor = sK.z;');
     f('normal_fragment_maps', 'normal = bump(normal, faceDirection); vec3 wN = inverseTransformDirection(normal, viewMatrix);');
     f('lights_physical_pars_fragment', `#include <lights_physical_pars_fragment>
@@ -137,7 +158,9 @@ export function mat(color, o = {}) {
       totalEmissiveRadiance += uRim.rgb * uRim.w * pow(1. - max(0., dot(normal, normalize(vViewPosition))), 2.5);
     #endif`);
     // Alpha carries how mirror-like a floor is, for screen reflections
-    f('fog_fragment', `#include <fog_fragment>
+    f('fog_fragment', `if (uPx > .5) gl_FragColor.rgb = pixel(pB, wN, totalEmissiveRadiance); else {
+    #include <fog_fragment>
+    }
     #ifdef OPAQUE
       gl_FragColor.a = sK.x > .5 && sK.x < 1.5 && vWn.y > .9 ? 1. - .9 * pow(1. - roughnessFactor, 1.5) * smoothstep(.62, .3, roughnessFactor) : 1.;
     #endif`);
@@ -165,7 +188,8 @@ export function bev(w, h, d, r = .02) {
 export const mesh = (g, m) => { const o = new T.Mesh(g, m); o.castShadow = o.receiveShadow = true; return o };
 export const glow = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#fff'); r.addColorStop(.3, 'rgba(255,255,255,.4)'); r.addColorStop(.65, 'rgba(255,255,255,.08)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c) })();
 // Fire: one shader, upright billboards, each seeded by its place
-export const fire = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { t: U.uT, k: { value: 1 } }, vertexShader: `varying vec2 v; varying float s; void main(){ v = uv; vec4 c = modelMatrix * vec4(0., 0., 0., 1.); s = fract(sin(dot(c.xz, vec2(12.9, 78.2))) * 437.5) * 50.; vec2 z = vec2(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz)); vec3 r = normalize(vec3(viewMatrix[0][0], 0., viewMatrix[2][0]) + 1e-5); vec3 e = normalize(cameraPosition - c.xyz); gl_Position = projectionMatrix * viewMatrix * vec4(c.xyz + r * position.x * z.x + vec3(0., position.y * z.y, 0.) + e * .06, 1.); }`,
-  fragmentShader: `varying vec2 v; varying float s; uniform float t, k; float h(vec2 p){ p = fract(p * vec2(.1031, .103)); p += dot(p, p.yx + 33.3); return fract((p.x + p.y) * p.x); } float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1., 0.)), f.x), mix(h(i + vec2(0., 1.)), h(i + 1.), f.x), f.y); }
-  void main(){ float T = t * 1.6 + s; vec2 p = vec2(v.x * 2. - 1., v.y); float sw = (n(vec2(p.y * 1.7 - T * 1.1, s)) - .5) * .55 * p.y; p.x += sw; float a = n(vec2(p.x * 2.6 + s, p.y * 2.6 - T * 2.3)) * .62 + n(vec2(p.x * 6., p.y * 5. - T * 3.6)) * .38; float w = .95 * sqrt(max(0., p.y + .05)) * (1.05 - p.y) * 1.5; float d = 1. - abs(p.x) / max(w, .001); float f = clamp(d * 1.25 + (a - .55) * (1. + p.y * 1.9) - p.y * .62 + .2, 0., 1.) * smoothstep(0., .06, v.y) * smoothstep(1., .82, v.y); f *= f; vec3 c = mix(vec3(1., .1, .01), vec3(1., .42, .07), smoothstep(.02, .4, f)); c = mix(c, vec3(1., .78, .38), smoothstep(.35, .95, f)); float b = smoothstep(.22, .0, p.y) * smoothstep(.5, .0, abs(p.x)); gl_FragColor = vec4((c * (f * 2.8 + f * f * 4.) + vec3(.05, .13, .5) * b * f * 1.5) * k, f); }` });
+export const fire = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { t: U.uT, k: { value: 1 }, px: U.uPx }, vertexShader: `varying vec2 v; varying float s; void main(){ v = uv; vec4 c = modelMatrix * vec4(0., 0., 0., 1.); s = fract(sin(dot(c.xz, vec2(12.9, 78.2))) * 437.5) * 50.; vec2 z = vec2(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz)); vec3 r = normalize(vec3(viewMatrix[0][0], 0., viewMatrix[2][0]) + 1e-5); vec3 e = normalize(cameraPosition - c.xyz); gl_Position = projectionMatrix * viewMatrix * vec4(c.xyz + r * position.x * z.x + vec3(0., position.y * z.y, 0.) + e * .06, 1.); }`,
+  fragmentShader: `varying vec2 v; varying float s; uniform float t, k, px; float h(vec2 p){ p = fract(p * vec2(.1031, .103)); p += dot(p, p.yx + 33.3); return fract((p.x + p.y) * p.x); } float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1., 0.)), f.x), mix(h(i + vec2(0., 1.)), h(i + 1.), f.x), f.y); }
+  void main(){ if (px > .5) { vec2 g = (floor(v * vec2(9., 15.)) + .5) / vec2(9., 15.); float T = floor(t * 10.) / 10. * 2.2 + s, a = n(vec2(g.x * 3. + s, g.y * 3.4 - T * 2.)), x = abs(g.x * 2. - 1. + (n(vec2(g.y * 2. - T, s)) - .5) * .7 * g.y), f = .95 * sqrt(g.y + .04) * (1.12 - g.y) * 1.5 * (.55 + .8 * a) - x; if (f < 0.) discard; gl_FragColor = vec4(g.y < .3 && f > .12 ? vec3(1., .85, .12) : f > .42 - g.y * .2 ? vec3(1., .42, .02) : vec3(.95, .2, .005), 1.); return; }
+    float T = t * 1.6 + s; vec2 p = vec2(v.x * 2. - 1., v.y); float sw = (n(vec2(p.y * 1.7 - T * 1.1, s)) - .5) * .55 * p.y; p.x += sw; float a = n(vec2(p.x * 2.6 + s, p.y * 2.6 - T * 2.3)) * .62 + n(vec2(p.x * 6., p.y * 5. - T * 3.6)) * .38; float w = .95 * sqrt(max(0., p.y + .05)) * (1.05 - p.y) * 1.5; float d = 1. - abs(p.x) / max(w, .001); float f = clamp(d * 1.25 + (a - .55) * (1. + p.y * 1.9) - p.y * .62 + .2, 0., 1.) * smoothstep(0., .06, v.y) * smoothstep(1., .82, v.y); f *= f; vec3 c = mix(vec3(1., .1, .01), vec3(1., .42, .07), smoothstep(.02, .4, f)); c = mix(c, vec3(1., .78, .38), smoothstep(.35, .95, f)); float b = smoothstep(.22, .0, p.y) * smoothstep(.5, .0, abs(p.x)); gl_FragColor = vec4((c * (f * 2.8 + f * f * 4.) + vec3(.05, .13, .5) * b * f * 1.5) * k, f); }` });
 const fp = new T.PlaneGeometry(1, 1).translate(0, .5, 0); export const flame = (w = .36, h = .62) => { const o = new T.Mesh(fp, fire); o.scale.set(w, h, 1); return o };

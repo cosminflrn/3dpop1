@@ -5,13 +5,17 @@ Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 
 ## Done
 - Look: photoreal, all made in code. Physical materials, torch and moon shadows, light probes, floor reflections, contact shade, bloom, lit haze, film grade
-- Physics: true gravity (9.81), same leap reach as before. Ragdolls, loose and breakable urns (none in level 1), rubble, dropped blades, cloth banners, capes and sash, sparks that bounce
+- Physics: true gravity (9.81), same leap reach as before. Ragdolls, loose and breakable urns, rubble, dropped blades, cloth banners, capes and sash, sparks that bounce
 - People: sculpted skinned bodies, grown hair, beards, brows, lashes. Every guard and captain has his own face, build, beard and dress
 - Movement: run, leap, hop, careful step, crouch, auto ledge grab, climb, hang, drop
-- Orbit camera with wall collision. Level 1 opens in a side view: camera off to the right, slightly above, follows the hero. V or the eye button swaps to the shoulder view
-- Side view keys: A/D run, W jump, climb, leave by the open door, S duck or hang from the edge
-- Level 1 look: blue-grey dungeon. Cut face of big blocks, square piers, near-black back walls, silver gates, teal tiled exit, bones by the blade, blade on the floor. Hero drops in, the gate slams
-- Level 1: nine stacked storeys, 90 tiles long. Loose tiles (fall underfoot or when bumped from below), deadly spikes (step or leap), five timed gates, red plates that slam them, blade far west, two guards nobody slips past, gold plate opens the exit. Standing jump at an edge, facing out: swing up a floor
+- Orbit camera with wall collision
+- **Level 1 remade as the 1989-style dungeon in 3D. It sets the standard: remake levels 2 to 12 and the cutscenes to match**
+- Level 1 look: about 270 lines, sharp pixels, flat inks, hard light steps, 1/16 m texels that melt far off (no crawl). Grey blocks, dark blue sides, silver gates, teal exit, barred cells, chains
+- Level 1 moves by the tile (2 m), two lanes. Timing measured: run 5.15 m/s, standing leap 2 tiles, from the brink 3, running leap 3, climb about 2 s, loose tile holds 0.6 s. A missed leap flies on. Grabbing a ledge presses its plate. One storey safe, two cost a life, three kill
+- Level 1 controls: WASD, Space, Shift (walk, take, hang), LMB, RMB, V view, Esc. Blade draws and sheathes itself. Unarmed, one cut kills
+- Third and first person. First-person arms draw after the world, so walls never cut them
+- No help boxes, no clock on screen: one status line (level, minutes left). Pixel type made in code
+- Level 1: nine stacked storeys, 90 tiles long. Loose tiles, spikes (walk or leap), five timed gates, a plate that slams one, blade far west, two guards, a plate under the last ledge opens the exit. Full route played through with keys
 - Fixed: hero (and foes) ran on folded, floating legs after a death. `rise()` now straightens every joint the ragdoll bent
 - Level 2, halls: two-way gates (one plate opens, one shuts), red gate on a timer, two captains, two hidden lives
 - Level 3, chasms: timed leap run, stones that come and go, skeleton. Steel only shoves it; knock it into the pit, it mends below
@@ -32,9 +36,9 @@ Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 - Feather potion (pale): 12 s slow fall, long leaps, no fall damage, bar under the clock. Regrows when it ends
 - Life potion (gold): +1 max life, kept between levels. Levels flow on through a cutscene; clock, lives and blade carry over
 - Fencing: lock-on, slash, parry, stagger
-- HUD, 60:00 clock, checkpoints, death/restart, pause
+- HUD strip, checkpoints, death/restart, pause
 - Synth music and SFX, mute
-- Keyboard/mouse and touch, one key per action: Space jump/grab, W/S climb/drop, E take, LMB/RMB sword/parry, R sheathe, Esc pause, M mute
+- Keyboard/mouse and touch, levels 2 to 12: Space jump/grab, W/S climb/drop, E take, LMB/RMB sword/parry, R sheathe, Esc pause, M mute
 - Palace: ashlar, honed slabs, star tiles, carved stucco, cedar beams, mouldings, columns, pointed arches, lattices, rugs
 - Hero: lean male acrobat, blond, all in white (open vest, harem trousers, sash, wrist wraps), barefoot. Guard: crimson/gold, scimitar
 - Captain: teal/silver, 4 lives, faster, double cuts. Armoured guard: iron plate, closed helm, 4 lives, hits for 2; steel skids off unless he is parried or has just swung. Skeleton: bronze cap, green eyes. Shadow: black, violet halo
@@ -43,11 +47,13 @@ Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 - Cutscenes: intro (Usurper, Heir, hourglass), between levels, reunion, timeout. Own music each. Skip: Enter/Space/Esc/click or Skip button
 
 ## Files
-- `js/game.js` loop, cameras (`sideCam`), hero, guard, traps, in-level scenes (`roll`), input
-- `js/levels.js` maps (`side()`: drawn from the side, one row per storey), traps, foes, checkpoints, hints, tints
-- `js/world.js` builds a level, side-view cut face, collision, props, light probes
-- `js/mat.js` surfaces, shared shader, geometry kit, fire
-- `js/post.js` frame: reflections, shade, bloom, haze, grade, adaptive resolution
+- `js/tiles.js` level 1 movement, fencing, both cameras, first-person arms
+- `js/font.js` pixel type
+- `js/game.js` loop, hero, guard, traps, in-level scenes (`roll`), input
+- `js/levels.js` maps (`side()`: drawn from the side, one row per storey), traps, foes, checkpoints, tints
+- `js/world.js` builds a level, collision, props, light probes
+- `js/mat.js` surfaces, pixel look (`uPx`), shared shader, geometry kit, fire
+- `js/post.js` pixel frame; for the other levels: reflections, shade, bloom, haze, grade, adaptive resolution
 - `js/body.js` sculpts people. New face or dress: `LOOKS`
 - `js/actor.js` skeletons, poses
 - `js/phys.js` ragdoll, cloth, rigid bodies
@@ -55,4 +61,5 @@ Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 - `js/audio.js` music, SFX
 
 ## Next
+- Remake levels 2 to 12, title and cutscenes in the level 1 style and controls
 - Real-phone and weak-GPU tuning (phones: smaller textures, one torch shadow, fewer strands). New level: add to `levels.js`; the last one plays the reunion

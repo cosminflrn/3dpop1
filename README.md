@@ -3,20 +3,20 @@ Third-person 3D palace platformer for the browser. The Vizier has seized the thr
 
 **Play:** https://cosminflrn.github.io/3dpop1/
 
+**Level 1** (tile by tile)
+
 | | Windows | Android |
 |---|---|---|
-| Run / look | WASD / mouse | Left / right thumb |
-| Jump, leap, grab ledge | Space | Jump |
-| Hanging: climb / drop | W / S | Stick up / down |
-| Take, drink | E | Use |
-| Careful step | Shift | Hold Use |
-| Crouch, hang off edge | C | Duck |
-| Draw, slash / parry | LMB / RMB | Sword / Parry |
-| Sheathe | R | Hold Sword |
-| Mute / pause | M / Esc | Top-right buttons |
-| Level 1, side view: run / jump, climb / duck, hang | A D / W / S | Stick |
-| Level 1: side or shoulder view | V | ◉ |
-| Skip scene | Enter / click | Skip |
+| Run, one tap = one tile. S turns round | WASD | Stick |
+| Jump, climb. While running: leap | Space | Jump |
+| Hold: careful walk, take, hang on. At an edge: climb down | Shift | Use |
+| Attack / parry | LMB / RMB | Sword / Parry |
+| Third or first person | V | ◉ |
+| Pause | Esc | II |
+
+The blade draws and sheathes itself. Walk into the open door to leave.
+
+**Levels 2 to 12** still use the old controls: Space jump, W / S climb or drop, E take, Shift step, C crouch, LMB / RMB fight, R sheathe, M mute.
 
 Progress is saved in the browser: **Continue**, or pick any level you have reached. Pink vials turn the world upside down, blue ones turn it back.
 

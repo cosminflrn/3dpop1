@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { K, LOW, mat, mesh, bev, glow } from './mat.js';
+import { K, LOW, U, mat, mesh, bev, glow } from './mat.js';
 import { blade } from './world.js';
 import { rig, sculpt, lump, E, C, mir } from './body.js';
 import { Cloth, Ragdoll } from './phys.js';
@@ -7,6 +7,7 @@ const { sin, cos, exp, min, max, abs, PI } = Math, V = (x, y, z) => new T.Vector
 // pose: lean, twist, hipY, L arm(fwd,out,elbow), R arm, L thigh, knee, R thigh, knee, head
 const P = {
   idle: [.03,.04,0, .02,.1,.32, .1,.12,.36, .07,.12,-.05,.1, .02], crouch: [.75,0,-.38, .5,.2,.7, .4,.2,.7, 1.35,1.9,.7,1.8, -.5],
+  ready: [.4,0,0, -.7,.18,.3, -.7,.18,.3, .75,1.15,.6,1.05, -.2],
   up: [.1,0,0, 1.1,.5,.3, .7,.6,.4, .9,1.1,.1,.5, 0], leap: [.28,0,0, 1.3,.3,.3, -.7,.4,.5, 1.25,.35,-.85,.35, -.1], fall: [.1,0,0, 1.7,.7,.4, 1.6,.8,.4, .5,.7,.15,.5, .2],
   hang: [0,0,0, 2.75,.1,.55, 2.8,.06,.5, .1,.15,.02,.25, -.3], climb: [.7,0,-.1, 1.5,.35,.5, 1.3,.35,.6, 1.4,1.7,.2,.6, -.3],
   guard: [.12,-.35,-.08, .25,.5,.9, .85,.1,.75, .5,.45,-.3,.35, 0], wind: [-.05,-.8,-.08, .6,.5,.8, 2.5,.35,1.2, .35,.4,-.35,.4, 0], slash: [.35,.65,-.16, -.3,.5,.6, 1.25,-.3,.1, .95,.7,-.65,.2, -.1],
@@ -56,7 +57,7 @@ export class Actor {
     this.lt.rotation.set(-L[0], 0, .035 + (duel ? .1 : 0) + t1 * w * sn); this.ls.rotation.x = L[1]; this.rt.rotation.set(-R[0], 0, -.035 - (duel ? .1 : 0) + t2 * w * sn); this.rs.rotation.x = R[1]; const toe = air ? .5 : 0; this.lo.rotation.x = (air ? 0 : L[0] - L[1] - this.hip.rotation.x) + f1 * w + toe; this.ro.rotation.x = (air ? 0 : R[0] - R[1] - this.hip.rotation.x) + f2 * w + toe;
     this.hd.rotation.set(c[13] - lean * .75, this.gz - (c[1] + .15 * S * w) * .7, 0); this.drape(dt);
   }
-  drape(dt) { if (!this.g.visible) return; const h = this.fuzz; if (h) { const k = max(0, min(1, 1.25 / EYE.distanceTo(h.getWorldPosition(EP).setY(EP.y + 1.5)) - .12)); h.visible = k > .02; h.geometry.setDrawRange(0, (h.geometry.userData.n * k / 18 | 0) * 18) } if (dt <= 0) return; if (this.cloth.length) { this.g.updateMatrixWorld(true); for (const k of this.cloth) k.step(dt > .5 ? 1 / 60 : dt) } }
+  drape(dt) { if (!this.g.visible) return; const h = this.fuzz; if (h) { const k = max(0, min(1, 1.25 / EYE.distanceTo(h.getWorldPosition(EP).setY(EP.y + 1.5)) - .12)); h.visible = k > .02 && !U.uPx.value; h.geometry.setDrawRange(0, (h.geometry.userData.n * k / 18 | 0) * 18) } if (dt <= 0) return; if (this.cloth.length) { this.g.updateMatrixWorld(true); for (const k of this.cloth) k.step(dt > .5 ? 1 / 60 : dt) } }
 }
 // White mouse: v runs, 'sit' rears up. tor lets cutscenes sway it like the rest
 export class Mouse {
