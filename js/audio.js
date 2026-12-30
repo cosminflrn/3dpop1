@@ -14,7 +14,7 @@ function noise(t, d, f, v = .2, q = 1, type = 'bandpass', to) {
 // Chime voice
 const chime = (m, t, v = .16) => { const f = hz(m); tone(f, t, .9, v); tone(f * 3.93, t, .18, v * .35); tone(f * 9.1, t, .05, v * .15) };
 const bass = (m, t, v = .13) => { tone(hz(m), t, .55, v, 'triangle'); tone(hz(m - 12), t, .7, v * .7) };
-// Original themes: [midi, eighths]; 7/8 title, 6/8 ambience, 5/8 duel
+// Themes: [midi, eighths]; 7/8 title, 6/8 ambience, 5/8 duel
 const T = {
   title: { b: .2, n: [62,3,69,1,67,1,65,2, 64,3,60,2,57,2, 62,2,65,1,69,2,71,2, 69,5,0,2, 74,3,72,1,69,1,67,2, 71,3,67,2,64,2, 65,2,64,1,62,2,60,2, 62,5,0,2], l: [38,38,36,36,34,34,41,38,43,43,36,36,34,33,38,38], bar: 7 },
   play: { amb: 1, b: .3, n: [62,6,0,6,69,4,67,2,0,6, 60,6,0,6,64,4,65,2,0,12, 57,6,62,6,0,12], l: [38,0,0,0,36,0,0,0,34,0,0,0], bar: 6, q: .4 },

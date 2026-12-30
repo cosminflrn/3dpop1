@@ -1,5 +1,5 @@
 # Status
-**3DPoP1, second build. Level 1 only, made from scratch after the reference video. Original hero, guards, art, music. Keep it that way.**
+**3DPoP1, second build. Level 1 only, made from scratch after the reference video.**
 
 Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 
