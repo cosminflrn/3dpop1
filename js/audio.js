@@ -62,6 +62,9 @@ const S = {
   down: () => run([57, 62, 64, 69, 74], .11, .2),
   door: () => run([50, 57, 62, 64, 69], .16, .18),
   win: () => run([62, 67, 69, 74, 72, 76, 79, 81], .17, .22),
+  parry: t => { tone(1480, t, .5, .2, 'triangle', 1430); tone(2960, t, .35, .1); tone(5230, t, .2, .06); noise(t, .08, 6200, .3, 2) },
+  brk: t => { noise(t, .16, 900, .4, .8, 'lowpass', 200); tone(190, t, .2, .22, 'square', 70); noise(t, .12, 4200, .2, 3) },
+  tell: t => tone(1900, t, .12, .05, 'triangle', 2300), warn: t => { tone(150, t, .5, .2, 'sawtooth', 210); tone(2400, t, .3, .06, 'triangle', 1800) },
   die: () => run([65, 62, 58, 53, 50], .22, .2)
 };
 export const sfx = n => { if (C && C.state === 'running') S[n](C.currentTime) };

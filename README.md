@@ -5,17 +5,17 @@ A 1989-style dungeon platformer rebuilt in 3D for the browser. The Royal Heir is
 
 | | Windows | Android |
 |---|---|---|
-| Forward / turn round | W / S | Stick |
-| Sidestep | A / D | Stick |
-| Jump. With W or running: leap | Space | Jump |
+| Run | W A S D | Stick |
+| Look | Mouse | Drag right side |
+| Leap. In a fight: dodge | Space | Jump |
 | Climb a ledge: hold all the way up | Space | Jump |
-| Hold on by the hands, not for long. Careful walk, take | Shift | Use |
-| Crouch. With a drop behind: go over the edge, then hold on | Ctrl or C | Low |
-| Attack / parry | LMB / RMB | Sword / Parry |
-| Glance aside | Mouse | Drag right side |
+| Hang on, not for long. Walk softly, take | Shift or E | Use |
+| Crouch. Back to a ledge: climb down | Ctrl or C | Low |
+| Strike, up to three in a row | LMB or F | Sword |
+| Block. At the last moment: parry | RMB or Q, hold | Parry, hold |
 | Pause | Esc | II |
 
-The blade draws and sheathes itself. W at the open exit: leave.
+White glint: block it. Red glint: dodge it. After a parry, strike at once.
 
 Local: `python -m http.server`
 
