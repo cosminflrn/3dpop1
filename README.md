@@ -14,6 +14,8 @@ Third-person 3D palace platformer for the browser. The Vizier has seized the thr
 | Draw, slash / parry | LMB / RMB | Sword / Parry |
 | Sheathe | R | Hold Sword |
 | Mute / pause | M / Esc | Top-right buttons |
+| Level 1, side view: run / jump, climb / duck, hang | A D / W / S | Stick |
+| Level 1: side or shoulder view | V | ◉ |
 | Skip scene | Enter / click | Skip |
 
 Progress is saved in the browser: **Continue**, or pick any level you have reached. Pink vials turn the world upside down, blue ones turn it back.
