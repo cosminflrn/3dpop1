@@ -12,7 +12,8 @@ Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 - Motion: captures of real people for standing, walking, running, creeping, leaping, jumping, dropping, landing and stopping; the drawings for ledges, blade, flask and death. Moves blend by momentum, feet stay planted, hands hold the lip. Same result at any refresh rate
 - Two guards, 3 lives each. Blade draws and sheathes itself. Unarmed, one cut kills
 - Checkpoints, 60-minute clock, status line only (no help boxes), title, pause, retry
-- Moves, ledge rules, fights and gate g3 tested by script. Full route not yet replayed with the new rules
+- Full level played start to exit by a bot in the real game, fights and retries included. Shortest route about 2 minutes. 20 hours of random keys: no freeze, no fall out of the world
+- Progress kept in the browser: Continue or New game. Controls on the title and pause screens. Clear message if loading fails
 - Synth music and SFX, pixel type made in code
 
 ## Files
@@ -26,5 +27,6 @@ Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 - `js/font.js` pixel type, `js/audio.js` music, SFX
 
 ## Next
-- Polish level 1 with feedback, real-phone check
-- Levels 2 to 12 and cutscenes in this style (first build is in history, `d03d2dd`)
+- Before release: rights to the original level, moves and look, or own replacements
+- People playing it: guard difficulty, camera, feel. Real phone check
+- Levels 2 to 12, cutscenes and an ending

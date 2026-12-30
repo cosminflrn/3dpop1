@@ -20,3 +20,5 @@ button:focus-visible{outline:var(--u) solid #fff;outline-offset:var(--u)}
 [data-b=jump]{right:var(--r);bottom:var(--b)}[data-b=use]{right:calc(var(--r) + 82px);bottom:var(--b)}[data-b=sword]{right:var(--r);bottom:calc(var(--b) + 70px)}[data-b=parry]{right:calc(var(--r) + 82px);bottom:calc(var(--b) + 70px)}
 [data-b=low]{right:var(--r);bottom:calc(var(--b) + 140px)}
 #grip{position:absolute;left:50%;bottom:calc(100% + var(--u)*6);width:calc(var(--u)*48);height:calc(var(--u)*4);margin-left:calc(var(--u)*-24);border:var(--u) solid #000;background:#4a0808}#grip i{display:block;height:100%;background:#ffde8a}
+#keys{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--u)*2) calc(var(--u)*7);color:var(--grey)}#keys dt{color:var(--ash)}#menu button:disabled{background:#000;color:var(--slate);border-color:var(--slate)}
+@media(max-height:430px){#menu{gap:calc(var(--u)*4)}#keys{grid-template-columns:auto auto auto auto;gap:var(--u) calc(var(--u)*5)}}
