@@ -1,16 +1,8 @@
 import * as T from 'three';
 import { flat } from './art.js';
-const { sin, cos, exp, min, max, PI } = Math;
+import { SEQ, FRAME, FPS, tilt, bare } from './anim.js';
+const { sin, exp, min, max, PI } = Math;
 // Figures in flat inks: a few soft shapes on a skeleton
-// pose: lean, twist, hipY, L arm(fwd, out, elbow), R arm, L thigh, knee, R thigh, knee, head
-const P = {
-  idle: [.03,.04,0, .02,.1,.22, .06,.1,.26, .06,.1,-.05,.1, .02], land: [1.05,0,-.52, .75,.15,.35, .7,.15,.35, 1.75,2.35,1.2,2.25, -.75], ready: [.5,0,0, -.75,.15,.25, -.75,.15,.25, .85,1.3,.7,1.2, -.3],
-  up: [.02,0,0, 2.7,.12,.3, 2.8,.1,.25, .3,.5,.0,.4, -.25], hop: [.05,0,0, 2.3,.25,.4, 2.4,.2,.35, .35,.7,.1,.5, -.2], leap: [.42,0,0, 1.35,.15,.15, -1,.25,.35, 1.45,.25,-1.05,.2, -.3], fall: [.08,0,0, 1.5,.55,.35, 1.35,.6,.35, .45,.7,.1,.5, .15],
-  hang: [0,0,0, 2.95,.06,.22, 3,.04,.18, .08,.12,.0,.2, -.25], climb: [1.05,0,-.1, 1.35,.3,.45, 1.2,.3,.5, 1.55,1.95,.1,.4, -.5],
-  guard: [.14,-.45,-.1, -.35,.55,1.0, 1.25,.02,.22, .62,.5,-.42,.35, 0], wind: [.02,-.6,-.1, -.5,.6,.9, 1.75,.1,.85, .5,.45,-.4,.4, 0], slash: [.42,.3,-.24, -.85,.45,.35, 1.52,-.04,.02, 1.15,.8,-.8,.12, -.25], parry: [.02,-.35,-.1, -.35,.5,1.05, 1.55,-.1,.95, .5,.5,-.42,.4, 0],
-  hurt: [-.35,.3,-.06, .7,.7,.5, .5,.8,.4, .35,.5,-.25,.3, .3], dead: [0,.1,0, .5,.9,.3, .25,1.1,.25, .12,.2,-.05,.3, .15], buckle: [.55,.1,-.45, .4,.3,.4, .3,.3,.4, .9,2.1,.3,2.0, .6], take: [1.25,.1,-.3, .3,.2,.3, 1.35,0,.1, 1.1,1.5,.5,1.2, -.4], raise: [-.08,0,0, .1,.3,.4, 2.85,.12,.1, .1,.12,-.08,.12, -.25]
-};
-const AIR = new Set(['up', 'hop', 'leap', 'fall', 'hang', 'climb', 'dead', 'land', 'buckle']);
 const tube = (a, n = 12) => new T.LatheGeometry(a.map(p => new T.Vector2(...p)), n), ball = (r, x = 1, y = 1, z = 1) => new T.SphereGeometry(r, 14, 10).scale(x, y, z), box = (x, y, z) => new T.BoxGeometry(x, y, z);
 // Blade: grip at the origin, points up
 export const sword = curved => { const g = new T.Group(), b = flat(0xffffff, .78, { side: 2 }), h = flat(0xd08a28, .7), add = (q, m, y, r = 0) => { const o = new T.Mesh(q, m); o.position.y = y; o.rotation.z = r; g.add(o) }; if (curved) { const s = new T.Shape(); s.moveTo(-.022, .06); s.quadraticCurveTo(-.09, .5, .16, .93); s.quadraticCurveTo(.03, .5, .03, .06); add(new T.ExtrudeGeometry(s, { depth: .012, bevelEnabled: false, curveSegments: 8 }).translate(0, 0, -.006), b, 0) } else { add(tube([[0, 0], [.024, .02], [.02, .7], [0, .84]], 4).scale(1, 1, .4), b, .05) } add(box(.17, .03, .035), h, .045); add(tube([[0, -.14], [.024, -.13], [.016, -.1], [.018, .04]], 8), h, 0); return g };
@@ -33,21 +25,22 @@ export class Person {
     if (G) { A(this.hd, tube([[.085, -.02], [.118, .02], [.115, .07], [.07, .11], [0, .12]]), 0xd88a1c, 0, .185, -.005, .68); A(this.hd, new T.TorusGeometry(.092, .034, 6, 14).rotateX(PI / 2), 0xb01826, 0, .19, 0, .62); A(this.hd, tube([[.016, 0], [0, .13]], 6), trim, 0, .3, 0); A(this.hd, ball(1, .056, .06, .045), hair, 0, .035, .052); A(this.hd, box(.075, .014, .02), hair, 0, .083, .096, 1) }
     else { A(this.hd, ball(1, .09, .092, .1), hair, 0, .158, -.022, .74); A(this.hd, ball(1, .078, .07, .05), hair, 0, .095, -.062, .74); A(this.hd, ball(1, .072, .03, .05), hair, .008, .222, .042, .74); for (const s of [1, -1]) A(this.hd, box(.012, .05, .035), hair, s * .078, .13, .015) }
     this.sw = sword(G); this.sw.position.set(0, -.05, .01); this.sw.rotation.x = 1.65; if (G) for (const o of this.sw.children) o.rotation.y = -PI / 2; this.rh.add(this.sw); g.traverse(o => o.frustumCulled = false);
-    this.cur = P.idle.slice(); this.ph = this.w = this.sp = this.t = 0; this.hy = .93; this.stride = 0;
+    if (!G) { const f = this.fl = new T.Group(), q = flat(0xc8d4e8, .8); f.add(new T.Mesh(ball(.07), q), new T.Mesh(tube([[.025, .05], [.025, .13], [.035, .14]], 8), q)); f.position.y = -.1; this.lh.add(f) }
+    for (const o of [this.tor, this.ch]) o.rotation.order = 'YXZ'; this.t = 0; this.rise();
   }
-  // s: pose, v: ground speed, fast: blend rate. The stride follows the speed, hips ride on the straighter leg
-  pose(s, v, dt, fast = 14) {
-    const q = P[s] || P.idle, c = this.cur, E = k => 1 - exp(-k * dt); this.t += dt; for (let i = 0; i < 14; i++) c[i] += (q[i] - c[i]) * E(fast); const duel = s === 'guard' || s === 'wind', go = (s === 'idle' || duel) && v > .15; this.w += ((go ? min(1, v / 1.1) : 0) - this.w) * E(13); this.sp += ((go ? v : 0) - this.sp) * E(11); this.ph += dt * 2 * PI * (go ? v : 0) / (1 + .39 * v);
-    const w = this.w, k = max(0, min(1, (this.sp - 1.2) / 3.6)), a = this.ph, Sn = sin(a), A = duel ? .3 : .42 + .5 * k, leg = p => { const f = sin(p), g = max(0, cos(p + .35)); return [A * f + .22 * k, .1 + .1 * k + (.75 + 1.05 * k) * g ** 1.4 * (duel ? .45 : 1), (.5 + .35 * k) * max(0, sin(p + PI + .55)) ** 3 - .28 * max(0, sin(p + .25)) ** 4] }, [t1, k1, f1] = leg(a), [t2, k2, f2] = leg(a + PI), cs = this.stride;
-    const m = duel ? .25 : 1, L = [c[9] * (1 - w * m) + t1 * w * cs, c[10] * (1 - w * m) + k1 * w], R = [c[11] * (1 - w * m) + t2 * w * cs, c[12] * (1 - w * m) + k2 * w], arm = duel ? .08 : .4 + .6 * k, air = AIR.has(s), reach = ([t, n]) => .43 * cos(t) + .42 * cos(t - n), want = air ? .93 + c[2] : max(reach(L), reach(R)) + .076; this.hy += (want - this.hy) * E(air ? 14 : 28); this.hip.position.y = this.hy;
-    this.hip.rotation.y = -.13 * Sn * w; const lean = c[0] + (.06 + .3 * k) * w * (duel ? 0 : 1); this.tor.rotation.set(lean * .55, c[1] * .45 + .12 * Sn * w, 0); this.ch.rotation.set(lean * .45, c[1] * .55 + .18 * Sn * w, 0);
-    this.la.rotation.set(-c[3] + Sn * arm * w, 0, c[4] + .05 * w); this.lf.rotation.x = -c[5] - w * (duel ? 0 : .3 + .95 * k); this.ra.rotation.set(-c[6] - Sn * arm * w, 0, -c[7] - .05 * w); this.rf.rotation.x = -c[8] - w * (duel ? 0 : .3 + .95 * k);
-    this.lt.rotation.set(-L[0], 0, .03 + (duel ? .08 : 0)); this.ls.rotation.x = L[1]; this.rt.rotation.set(-R[0], 0, -.03 - (duel ? .08 : 0)); this.rs.rotation.x = R[1]; const toe = air && s !== 'land' ? .5 : 0; this.lo.rotation.x = (toe ? 0 : L[0] - L[1]) + f1 * w + toe; this.ro.rotation.x = (toe ? 0 : R[0] - R[1]) + f2 * w + toe; this.hd.rotation.set(c[13] - lean * .7, -c[1] * .7, 0);
-    if (this.tails) this.tails.forEach((t, i) => t.rotation.set(-(.1 + min(1.1, v * .17)) + sin(this.t * (3 + v * 2) + i) * (.04 + v * .03), 0, .12 + lean * .3));
+  rise() { this.cur = [...FRAME[15], 0]; this.key = ''; this.snap = true }
+  // Hip to the drawn frame, then hold: every drawing is met in full. at: root x, y, facing, and how far the lip gives way to the root
+  play(s, t, dt, v, at) {
+    const [fr, ahead, up] = SEQ[s], i = max(0, min(fr.length - 1, t | 0)), f = fr[i], key = s + i, c = this.cur, o = this.at; this.t += dt;
+    if (o && !this.snap && (o.f !== at.f || o.led !== !!up)) { c[17] = (o.x + o.f * this.x - at.x) * at.f; c[0] += o.y - at.y; this.key = '' } this.at = { x: at.x, y: at.y, f: at.f, led: !!up };
+    if (key !== this.key) { this.key = key; this.from = c.slice(); this.u = 0; const q = this.to = [...FRAME[f], (ahead?.[i] || 0) / 100]; if (up) q[0] = up[i] / 100 }
+    this.u = this.snap ? 1 : min(1, this.u + dt * FPS * 1.4); this.snap = false; for (let k = 0; k < 18; k++) c[k] = this.from[k] + (this.to[k] - this.from[k]) * this.u;
+    const [hy, tor, ch, hd, tw, ra, rb, re, la, lb, le, rt, rk, lt, lk, ro, lo, z] = c, x = this.x = at.mix ? z + (at.to - z) * at.mix : z; this.g.position.set(at.x + at.f * x, at.y, at.z); this.hip.position.y = hy;
+    this.tor.rotation.set(tor, tw * .45, 0); this.ch.rotation.set(ch, tw * .55, 0); this.hd.rotation.x = hd; this.ra.rotation.set(-ra, 0, -rb); this.rf.rotation.x = -re; this.la.rotation.set(-la, 0, lb); this.lf.rotation.x = -le;
+    this.rt.rotation.set(-rt, 0, -.03); this.rs.rotation.x = rk; this.ro.rotation.x = ro; this.lt.rotation.set(-lt, 0, .03); this.ls.rotation.x = lk; this.lo.rotation.x = lo;
+    this.sw.rotation.x = tilt(f) - tor - ch + ra + re; this.sheathed = bare(f); if (this.fl) { this.fl.visible = s === 'drink' && i < 19; this.fl.rotation.x = (i < 5 ? 0 : max(-2.3, (4 - i) * .45)) - tor - ch + la + le }
+    if (this.tails) this.tails.forEach((t, i) => t.rotation.set(-(.1 + min(1.1, v * .17)) + sin(this.t * (3 + v * 2) + i) * (.04 + v * .03), 0, .12 + tor * .3));
   }
-  // Knees give, then he lies flat. k: 0 to 1
-  fall(k, dt) { this.pose(k < .3 ? 'buckle' : 'dead', 0, dt, 9); const a = max(0, min(1, (k - .22) / .5)), b = a * a; this.g.rotation.x = -b * PI / 2; this.lift = b * .13; this.sw.visible = false }
-  rise() { this.g.rotation.x = 0; this.lift = 0; this.cur = P.idle.slice(); this.hy = .93 }
 }
 // First person: his own two arms, drawn over the world
 export function arms() {
