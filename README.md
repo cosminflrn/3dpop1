@@ -21,6 +21,6 @@ White glint: block it. Red glint: dodge it. After a parry, strike at once.
 
 Local: `python -m http.server`
 
-Walking, running, jumping, landing and sword cuts use motion capture from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+Walking, running, jumping and landing use motion capture from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 
 Bodies are built on the MakeHuman base mesh, released as CC0.
