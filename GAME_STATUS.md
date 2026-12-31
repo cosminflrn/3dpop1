@@ -1,5 +1,5 @@
 # Status
-**3DPoP1, seventh build. Level 1 only.**
+**3DPoP1, eighth build. Level 1 only.**
 
 Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 
@@ -13,9 +13,9 @@ Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 - Falls: one storey safe, two cost a life, three kill. Hanging first makes two storeys free, so the first drop costs nothing
 - Loose tiles rattle, tip, fall and shatter into pieces. Spikes, five timed gates, plates, exit leaf and an endless stair
 - Death: limp bodies with real joints, pinned on spikes, dropped swords
-- Motion: captures of real people for standing, walking, running, backing up, sidestepping, leaping, landing, with the arms opened up. Posed keys for sword cuts, guard stance, blocks, dodges, standing leap, pick-up. Legs and arms can play different moves. Same result at any refresh rate
+- Motion: captures of real people for walking, running, backing up, sidestepping and leaping, with the arms opened up. Everything between is posed: standing, wary, falling, landing, stopping, crouching, guard stance, sword cuts, blocks, dodges, pick-up. Unarmed, he raises his hands when a guard comes. Legs and arms can play different moves. Same result at any refresh rate
 - Music: lute, flute, drums and strings made in code, D with flat second and sharp third. Title, exploring, fight. Do not change it
-- Sounds: made in code at load, several takes each. Grunts when hurt and on hard landings, a cry on long falls
+- Sounds: made in code at load, several takes each, all at one soft level. Breath and cloth, never a voice
 - Checkpoints, 60-minute clock, saved progress, title, pause, retry, prompts
 - Mouse: a click takes it, Esc or leaving the window frees it and pauses, resuming takes it back
 
@@ -27,7 +27,7 @@ Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 - `js/hero.js`, `js/guard.js` body data: joints, mesh, skins. `js/body.js` unpacks them
 - `js/people.js` skeleton, feet, hands, blades, ribbons. `js/reach.js` two-bone reach
 - `js/anim.js` captured moves, blending, which move plays when
-- `js/fight.js` posed moves, `js/duel.js` fight rules
+- `js/fight.js` every posed move, `js/duel.js` fight rules
 - `js/move.js` hero movement, `js/phys.js` limp bodies and rubble
 - `js/fx.js` sparks, dust, trails, glints
 - `js/main.js` loop, camera, HUD, input

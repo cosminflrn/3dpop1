@@ -34,7 +34,7 @@ export function mover(g) {
     H.st = 'air'; mode('leap'); const T = (run ? .62 : .54) * clamp(R / (run ? 3.7 : 2.6), 1, 1.18), h = run ? .62 : .5; H.fly = { y, h, dur: T, run }; H.vx = dx * R / T; H.vz = dz * R / T * .6; H.top = y; H.late = 0; H.go = 0; H.aim = back ? H.yaw : abs(dx) > .4 ? atan2(dx, dz) : H.yaw; if (abs(dx) > .3 && !back) H.f = d; g.sfx('jump'); g.puff(p.x, y, p.z, 4) };
   const jump = w => { const s = hypot(H.vx, H.vz); if (s > 2 && abs(H.vx) > s * .8 && !(w.m && w.back)) { const v = vault(sign(H.vx)); if (v) { g.sfx('jump'); g.puff(p.x, p.y, p.z, 4); return seize(v.l, max(RISE, v.q / 5.6)) } } const l = ledge(), go = w.m > 0 || s > 2, bk = w.m > 0 && w.back, dx = w.m ? w.x : H.vx / (s || 1), dz = w.m ? w.z : H.vz / (s || 1), wall = go && abs(dx) > .5 && (solid(p.x + sign(dx) * 1.1, p.y) || barred(p.x, p.x + sign(dx) * 1.1)); if (go && !(l && (wall || s < 1.2 && l.d === sign(dx) && brink(p.x, p.y, l.d) > 3)) && !(wall && s < 2)) { if (bk) return leap(dx, dz, 0, true); if (s > 2.6) return leap(dx, dz, s); H.vx = H.vz = 0; H.dir = [dx, dz]; H.aim = atan2(dx, dz); return mode('gather', .17) } H.vx = H.vz = 0; mode('dip', .1); H.l = l };
   function walk(dt) {
-    const m = H.mode, w = g.want(), use = I.use, press = use && !wasUse, foe = g.foe(), push = I.low && !wasLow; wasLow = I.low; H.spin = 0;
+    const m = H.mode, w = g.want(), use = I.use, press = use && !wasUse, foe = g.foe(); H.wary = foe && !H.sword && abs(foe.x - p.x) < 7; const push = I.low && !wasLow; wasLow = I.low; H.spin = 0;
     if (m !== 'leave' && m !== 'down' && !floor(p.x, p.y)) { const gave = tile(p.x) === H.on; H.late = gave ? 0 : .12; H.armed = false; H.ran = hypot(H.vx, H.vz); fall(); H.slip = true; if (gave) H.top -= S; return } H.on = tile(p.x); // A tile that gives way softens the drop
     if (H.sword && foe && (m === 'stand' || m === 'go') && abs(foe.x - p.x) < 4.4) { H.armed = true; H.low = false; mode('duel'); g.fight.enter(); return }
     if (m === 'duel') return g.fight.hero(dt, foe, w);
@@ -69,7 +69,7 @@ export function mover(g) {
     if (slide(p, H.vx * dt, H.vz * dt)) H.vx = 0; for (const d of [1, -1]) if (H.mode === 'fall' && hit(p.x + d * BODY, y + .05, 1.6) && !hit(p.x, y + .05, 1.6)) { const b = rim(tile(p.x), d) - d * BODY; p.x += clamp(b - p.x, -4 * dt, 4 * dt) }
     // Hands out: Shift or jump takes any lip he passes
     if (H.nograb <= 0 && H.vy < 0) for (const d of [H.f, -H.f]) { if (!I.use && !I.jump) break; const i = tile(p.x), n = i + d, l = ground(C(n), y + HANG + .3); if (l > y + .12 && l < y + HANG + .35 && clear(n, l) && !floor(C(i), l)) { const x = rim(i, d) - d * .36; if (abs(x - p.x) < .85 && !hit(x, l - HANG + .3, .9)) { p.y = y; return seize({ n, y: l, d, x }, .1 + abs(l - HANG - y) * .09) } } }
-    const f = ground(p.x, max(y0, y) + .05); if (y <= f && f - y0 < .06 && H.vy <= 0) return land(f, H.top - f); p.y = y; H.top = max(H.top, y); if (H.top - y > S * 1.55 && !H.cry) { H.cry = true; g.sfx('yell') }
+    const f = ground(p.x, max(y0, y) + .05); if (y <= f && f - y0 < .06 && H.vy <= 0) return land(f, H.top - f); p.y = y; H.top = max(H.top, y); if (H.top - y > S * 1.55 && !H.cry) { H.cry = true; g.sfx('rush') }
   }
   function grip(dt) {
     const l = H.l, m = H.mode, k = H.t / (H.dur || 1);
