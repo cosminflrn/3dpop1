@@ -16,7 +16,7 @@ export const slide = (o, dx, dz, care) => {
   const pier = girth(x, o.y), z = clamp(o.z + dz, pier, D - pier), hit_ = abs(x - o.x - dx) > 1e-4; o.x = x; o.z = z; return hit_ };
 export const gateway = (i, y) => arches.has(i + ':' + Math.round(y / S));
 export function mover(g) {
-  const { I, tap } = g, p = H.p, used = k => tap[k] > 0 && (tap[k] = 0, true), mode = (m, t = 0) => { H.mode = m; H.t = 0; H.dur = t }; let wasUse = false, wasLow = false, foot = 0;
+  const { I, tap } = g, p = H.p, used = k => tap[k] > 0 && (tap[k] = 0, true), mode = (m, t = 0) => { H.mode = m; H.t = 0; H.dur = t }; let wasUse = false, wasLow = false;
   const stand = () => { H.st = 'run'; mode('stand') }, fall = (vy = 0) => { H.st = 'air'; H.slip = false; mode('fall'); H.vy = vy; H.top = p.y; H.nograb = .1 }, face = (a, r, dt) => { const q = wrap(a - H.yaw), s = clamp(q * min(1, dt * r), -13 * dt, 13 * dt); H.yaw += s; H.spin = s / dt; const k = sin(H.yaw); if (abs(k) > .3) H.f = sign(k) };
   // Room ahead before stone or a shut gate: he slows down in time to keep his hands out of it
   const wall = (d, far = 1.6) => { for (let q = .3; q < far; q += .1) if (solid(p.x + d * q, p.y) || barred(p.x, p.x + d * q)) return q; return 9 };
@@ -70,7 +70,7 @@ export function mover(g) {
     const x0 = p.x, stop = slide(p, H.vx * dt, H.vz * dt, care); if (stop) { if (s > .6) { g.sfx('bump', .5); H.skid = 0 } H.vx = (p.x - x0) / dt } H.v = hypot(H.vx, H.vz); if (w.m) { face(H.f * PI / 2, 13, dt); H.go = H.v > .1 ? wrap(atan2(H.vx, H.vz) - H.yaw) : 0 } H.brink = near < .3 && !H.v;
     if (foe && !H.sword && abs(foe.x - p.x) < .9) { p.x = foe.x - sign(foe.x - p.x) * .9; H.vx = 0 }
     if (H.v > 2 && spiky(tile(p.x), p.y) && abs(p.x - C(tile(p.x))) < .75) { pin(tile(p.x)); return g.die('pierced') }
-    if ((foot += H.v * dt) > (H.v > 3 ? 1.55 : .8)) { foot = 0; if (H.v > 1.2 && !use && !H.low) g.sfx('step') } const go = H.v > .3; if (go !== (H.mode === 'go') && H.mode !== 'away') mode(go ? 'go' : 'stand');
+    if (H.foot) { H.foot = false; if (H.v > 1.2 && !use && !H.low) g.sfx('step') } const go = H.v > .3; if (go !== (H.mode === 'go') && H.mode !== 'away') mode(go ? 'go' : 'stand');
   }
   function air(dt) {
     const w = g.want(); if (!I.use) H.shy = 0; p.z += (Z - p.z) * min(1, dt * 5); if ((H.late -= dt) > 0 && used('jump') && H.mode === 'fall') { p.y = H.top; const s = hypot(H.vx, H.vz); return leap(w.m ? w.x : H.vx / (s || 1), w.m ? w.z : H.vz / (s || 1), max(H.ran, s)) }

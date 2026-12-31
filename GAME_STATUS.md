@@ -1,5 +1,5 @@
 # Status
-**3DPoP1, tenth build, 1989 feel. Level 1 only.**
+**3DPoP1, eleventh build, 1989 feel. Level 1 only.**
 
 Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 
@@ -13,7 +13,8 @@ Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 - Falls: one storey safe, two cost a life, three kill. Hanging first makes two storeys free, so the first drop costs nothing
 - Loose tiles rattle, tip, fall and shatter into pieces. Spikes, five timed gates, plates, exit leaf and an endless stair
 - Death: limp bodies with real joints, pinned on spikes, dropped swords
-- Motion: captures of real people for walking, running, backing up and leaping. Everything between is posed after the 1989 drawings: wind-up, flight, landing, skid, about turn, foot over the edge, fall, jump up. Hands lie on top of a ledge; hands, knees, feet and head stay out of walls and floors. Unarmed, he raises his hands when a guard comes. Same result at any refresh rate
+- Walk, jog and run: one gait worked out for any speed. Heel, sole and toes roll over the ground, the free leg folds and reaches, arms and ribs answer the legs, steps sound when a foot lands. Guards run the same way
+- Motion: captures of real people for creeping, backing up and leaping. Everything between is posed after the 1989 drawings: wind-up, flight, landing, skid, about turn, foot over the edge, fall, jump up. Hands lie on top of a ledge; hands, knees, feet and head stay out of walls and floors. Unarmed, he raises his hands when a guard comes. Same result at any refresh rate
 - Music: lute, flute, drum and low strings in title and play, a slow quiet track in fights. Made in code
 - Sounds: made in code at load, several takes each: short, dry and close, almost no echo, tuned to the 1989 ones. No voices
 - Checkpoints, 60-minute clock, saved progress, title, pause, retry, prompts
@@ -26,6 +27,7 @@ Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 - `js/decor.js` arches, windows, cloth, props
 - `js/hero.js`, `js/guard.js` body data: joints, mesh, skins. `js/body.js` unpacks them
 - `js/people.js` skeleton, feet, hands, blades, ribbons. `js/reach.js` two-bone reach
+- `js/gait.js` walk, jog, run
 - `js/anim.js` captured moves, blending, which move plays when
 - `js/fight.js` every posed move, `js/duel.js` fight rules
 - `js/move.js` hero movement, `js/phys.js` limp bodies and rubble
@@ -34,5 +36,6 @@ Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 - `js/audio.js` music and playback, `js/foley.js` sounds
 
 ## Next
+- Remake or tune the other hero moves: start, stop, turn, leap, climb, land, creep, back up
 - People playing it: guard difficulty, camera, mouse speed. Real phone and graphics card check
 - Levels 2 to 12, more guard types, cutscenes and an ending
