@@ -1,0 +1,65 @@
+import * as T from 'three';
+import { full } from './tex.js';
+// The light of the whole set, worked out once while loading: every flame and window, their shadows, and two bounces off the stone.
+// The set is tiles, so a ray only ever walks from tile to tile. Afterwards playing costs one look at a picture
+const S = 3.375, D = 2.75, LIP = .19, { ceil, floor, min, max } = Math;
+export const light = { map: { value: null }, dir: { value: null }, size: { value: new T.Vector2(1, 1) }, rows: { value: new T.Vector4() }, grid: { value: new T.Vector2() } };
+export class Bake {
+  // open(i, s) free tile, foot(i, s) floor under it, arch(i, s); dense: spots to the metre
+  constructor(L, N, open, foot, arch, dense) {
+    Object.assign(this, { L, N, w: 2048, cw: dense * 2, ch: ceil(dense * S), cd: ceil(dense * D) }); this.bw = this.cw * 4 + this.cd * 2; this.per = floor(2048 / this.bw); this.g = new Float32Array(L * N * 4); let n = 0;
+    for (let s = 0; s < N; s++) for (let i = 0; i < L; i++) { const o = (s * L + i) * 4, f = open(i, s); this.g[o] = f ? 0 : 1; this.g[o + 1] = foot(i, s) ? 1 : 0; this.g[o + 2] = arch(i, s) ? 1 : 0; this.g[o + 3] = f ? n++ : -1 }
+    this.n = n; this.h0 = ceil(n / this.per) * this.ch; this.pt = []; light.size.value.set(2048, 2048);
+  }
+  // Where a spot of a tile's face lies in the picture. 0 back 1 front 2 floor 3 ceiling 4 left end 5 right end
+  at(i, s, f, x, y, z) { i = max(0, min(this.L - 1, i)); s = max(0, min(this.N - 1, s)); const b = this.g[(s * this.L + i) * 4 + 3]; if (b < 0) return null; const { cw, ch, cd } = this, X = b % this.per * this.bw, Y = floor(b / this.per) * ch, u = max(0, min(1, x / 2 - i)), v = max(0, min(1, y / S - (this.N - 1 - s))), w = max(0, min(1, z / D)), p = (k, n) => .5 + k * (n - 1); return f < 2 ? [X + f * cw + p(u, cw), Y + p(v, ch)] : f < 4 ? [X + f * cw + p(u, cw), Y + p(w, cd)] : [X + 4 * cw + (f - 4) * cd + p(w, cd), Y + p(v, ch)] }
+  // A single point of a prop: its number
+  point(p, n) { this.pt.push(p[0], p[1], p[2], n[0], n[1], n[2]); return this.pt.length / 6 - 1 }
+  async run(R, lamps, windows, exit, tell) {
+    const { L, N, w, cw, ch, cd } = this, np = this.pt.length / 6, h1 = this.h0 + ceil(np / w), pw = L * 2 * 6, ph = N * 3, h = h1 + ph * 2, pos = new Float32Array(w * h * 4), nor = new Float32Array(w * max(1, h1 - this.h0) * 4), put = (x, y, a, b, c, k) => pos.set([a, b, c, k], (y * w + x) * 4);
+    for (let s = 0; s < N; s++) for (let i = 0; i < L; i++) { const b = this.g[(s * L + i) * 4 + 3]; if (b < 0) continue; const X = b % this.per * this.bw, Y = floor(b / this.per) * ch, x0 = i * 2, y0 = (N - 1 - s) * S, e = .004; for (let y = 0; y < ch; y++) { for (let x = 0; x < cw; x++) { const a = x0 + max(e, min(2 - e, x / (cw - 1) * 2)), c = y0 + max(e, min(S - e, y / (ch - 1) * S)); put(X + x, Y + y, a, c, 0, 1); put(X + cw + x, Y + y, a, c, D, 2) } for (let x = 0; x < cd; x++) { const c = y0 + max(e, min(S - e, y / (ch - 1) * S)), z = max(e, min(D - e, x / (cd - 1) * D)); put(X + 4 * cw + x, Y + y, x0, c, z, 5); put(X + 4 * cw + cd + x, Y + y, x0 + 2, c, z, 6) } } for (let y = 0; y < cd; y++) for (let x = 0; x < cw; x++) { const a = x0 + max(e, min(2 - e, x / (cw - 1) * 2)), z = max(e, min(D - e, y / (cd - 1) * D)), t = s > 0 && this.g[((s - 1) * L + i) * 4 + 1] ? LIP : 0; put(X + 2 * cw + x, Y + y, a, y0, z, 3); put(X + 3 * cw + x, Y + y, a, y0 + S - t, z, 4) } }
+    for (let i = 0; i < np; i++) { const x = i % w, y = floor(i / w), o = i * 6; put(x, this.h0 + y, this.pt[o], this.pt[o + 1], this.pt[o + 2], 20); nor.set([this.pt[o + 3], this.pt[o + 4], this.pt[o + 5], 0], (y * w + x) * 4) }
+    // Soundings in the open air, six ways each: for people without the lamps, for loose things with them
+    for (let k = 0; k < 2; k++) for (let r = 0; r < ph; r++) for (let q = 0; q < L * 2; q++) { const i = q >> 1, s = N - 1 - floor(r / 3), ok = this.g[(s * L + i) * 4] === 0; for (let f = 0; f < 6; f++) put(q * 6 + f, h1 + k * ph + r, q + .5, (N - 1 - s) * S + [.35, 1.2, 2.4][r % 3], D / 2, ok ? (k ? 30 : 40) + f : 0) }
+    const tx = (a, x, y) => { const t = new T.DataTexture(a, x, y, T.RGBAFormat, T.FloatType); t.needsUpdate = true; return t }, P = tx(pos, w, h), Q = tx(nor, w, max(1, h1 - this.h0)), G = tx(this.g, L, N), rt = f => new T.WebGLRenderTarget(w, h, { count: 2, type: T.HalfFloatType, depthBuffer: false, minFilter: f, magFilter: f }), A = rt(T.NearestFilter), B = rt(T.NearestFilter), C = rt(T.NearestFilter), O = rt(T.LinearFilter);
+    const nl = max(1, lamps.length), nw = max(1, windows.length), u = { P: { value: P }, Q: { value: Q }, G: { value: G }, prev: { value: null }, a0: { value: null }, a1: { value: null }, b0: { value: null }, b1: { value: null }, c0: { value: null }, c1: { value: null }, lp: { value: lamps.map(l => new T.Vector4(l.x, l.y, l.z, l.w)) }, lc: { value: lamps.map(l => new T.Vector3(...l.c)) }, wn: { value: windows.length ? windows.map(q => new T.Vector3(q.x, q.y, q.z)) : [new T.Vector3(0, -99, 0)] }, ex: { value: new T.Vector3(...exit) } };
+    const mk = m => new T.RawShaderMaterial({ glslVersion: T.GLSL3, defines: { MODE: m, NL: nl, NW: nw, LX: L, NY: N, CW: cw, CH: ch, CD: cd, BW: this.bw, PER: this.per, H0: this.h0 }, uniforms: u, vertexShader: 'in vec3 position; void main(){ gl_Position = vec4(position, 1.); }', fragmentShader: CODE, depthTest: false, depthWrite: false }), ms = [mk(0), mk(1), mk(2)], bands = 10;
+    const pass = async (m, to, from, k) => { u.prev.value = from; to.scissorTest = true; for (let b = 0; b < bands; b++) { const y = floor(h * b / bands); to.scissor.set(0, y, w, floor(h * (b + 1) / bands) - y); full(R, m, to); tell((k + (b + 1) / bands) / 4); await new Promise(r => setTimeout(r)) } to.scissorTest = false };
+    await pass(ms[0], A, null, 0); await pass(ms[1], B, A.textures[0], 1); await pass(ms[1], C, B.textures[0], 2); u.a0.value = A.textures[0]; u.a1.value = A.textures[1]; u.b0.value = B.textures[0]; u.b1.value = B.textures[1]; u.c0.value = C.textures[0]; u.c1.value = C.textures[1]; await pass(ms[2], O, null, 3);
+    for (const q of [P, Q, G, A, B, C, ...ms]) q.dispose(); light.map.value = O.textures[0]; light.dir.value = O.textures[1]; light.size.value.set(w, h); light.rows.value.set(this.h0, h1, ph, w); light.grid.value.set(L * 2, N); this.pt = []; this.out = O;
+  }
+}
+const CODE = `precision highp float; precision highp int; uniform highp sampler2D P, Q, G, prev, a0, a1, b0, b1, c0, c1; uniform vec4 lp[NL]; uniform vec3 lc[NL], wn[NW], ex; layout(location = 0) out vec4 O; layout(location = 1) out vec4 V;
+const float S = 3.375, D = 2.75, LIP = .19;
+vec4 g(ivec2 c){ return c.x < 0 || c.y < 0 || c.x >= LX || c.y >= NY ? vec4(1., 0., 0., -1.) : texelFetch(G, c, 0); }
+vec3 face(int f){ return f == 0 ? vec3(0, 0, 1) : f == 1 ? vec3(0, 0, -1) : f == 2 ? vec3(0, 1, 0) : f == 3 ? vec3(0, -1, 0) : f == 4 ? vec3(1, 0, 0) : vec3(-1, 0, 0); }
+bool pier(vec2 q){ float a = .36, z = min(q.y, D - q.y); if (z < a) return true; float k = clamp((z - a) / (D * .5 - a), 0., 1.), v = pow(k, 1. / .82), t = sqrt(max(0., 1. - (1. - v) * (1. - v))); return q.x > 1.72 + 1.20 * t; }
+struct Hit { float t; ivec2 c; int f; };
+Hit trace(vec3 o, vec3 d, float far){ Hit h; h.f = -1; h.t = far; d += vec3(equal(d, vec3(0.))) * 1e-6; vec3 id = 1. / d; ivec2 c = ivec2(int(floor(o.x * .5)), NY - 1 - int(floor(o.y / S))); float t = 0.; vec4 q = g(c);
+  for (int k = 0; k < 48; k++){ float x0 = float(c.x) * 2., y0 = float(NY - 1 - c.y) * S; vec4 up = g(c - ivec2(0, 1)); float top = y0 + S - (up.y > .5 ? LIP : 0.), tx = ((d.x > 0. ? x0 + 2. : x0) - o.x) * id.x, ty = ((d.y > 0. ? top : y0) - o.y) * id.y, tz = ((d.z > 0. ? D : 0.) - o.z) * id.z, tn = min(tx, min(ty, tz));
+    if (q.z > .5){ float s = sign(d.x), a = (x0 + 1. - s * .28 - o.x) * id.x, b = (x0 + 1. + s * .28 - o.x) * id.x; for (int j = 0; j < 3; j++){ float w = mix(a, b, float(j) * .5); if (w > max(t, .002) && w < min(tn, far)){ vec3 p = o + d * w; if (pier(vec2(p.y - y0, p.z))){ h.t = w; h.c = c; h.f = 6; return h; } } } }
+    if (tn >= far) return h; h.t = tn; h.c = c; if (tn == tz){ h.f = d.z > 0. ? 1 : 0; return h; }
+    if (tn == ty){ if (d.y < 0.){ vec4 n = g(c + ivec2(0, 1)); if (q.y > .5 || n.x > .5){ h.f = 2; return h; } c.y++; q = n; } else { if (up.y > .5 || up.x > .5){ h.f = 3; return h; } c.y--; q = up; } }
+    else { ivec2 e = c + ivec2(d.x > 0. ? 1 : -1, 0); vec4 n = g(e); if (n.x > .5){ h.f = d.x > 0. ? 5 : 4; return h; } c = e; q = n; }
+    t = tn; } return h; }
+ivec2 spot(Hit h, vec3 p){ float b = g(h.c).w; ivec2 o = ivec2(int(mod(b, float(PER))) * BW, int(b / float(PER)) * CH); int f = h.f == 6 ? 2 : h.f; float u = clamp(p.x * .5 - float(h.c.x), 0., 1.), v = clamp(p.y / S - float(NY - 1 - h.c.y), 0., 1.), w = clamp(p.z / D, 0., 1.); vec2 k = vec2(.5); return o + (f < 2 ? ivec2(f * CW + int(u * float(CW - 1) + .5), int(v * float(CH - 1) + .5)) : f < 4 ? ivec2(f * CW + int(u * float(CW - 1) + .5), int(w * float(CD - 1) + .5)) : ivec2(4 * CW + (f - 4) * CD + int(w * float(CD - 1) + .5), int(v * float(CH - 1) + .5))); }
+float h1(uvec2 q){ q = 1103515245u * ((q >> 1u) ^ q.yx); uint n = 1103515245u * (q.x ^ (q.y >> 3u)); return float(n >> 8u) / 16777216.; }
+float lum(vec3 c){ return dot(c, vec3(.35, .45, .2)); }
+void main(){ ivec2 px = ivec2(gl_FragCoord.xy); vec4 p4 = texelFetch(P, px, 0); O = V = vec4(0.); if (p4.w < .5) return; int k = int(p4.w + .5); vec3 p = p4.xyz, n; bool air = k >= 30, only = k >= 40; if (k == 20) n = normalize(texelFetch(Q, px - ivec2(0, H0), 0).xyz); else n = face(air ? k % 10 : k - 1); vec3 sum = vec3(0.), dir = vec3(0.);
+#if MODE == 2
+  vec4 b = vec4(0.), bd = vec4(0.), c = vec4(0.), cd = vec4(0.); float w = 0.; int r = k < 20 ? 2 : 0; for (int y = -r; y <= r; y++) for (int x = -r; x <= r; x++){ ivec2 q = clamp(px + ivec2(x, y), ivec2(0), textureSize(P, 0) - 1); vec4 e = texelFetch(P, q, 0); if (abs(e.w - p4.w) > .1 || distance(e.xyz, p) > .45) continue; float g_ = exp(-float(x * x + y * y) * .22); b += texelFetch(b0, q, 0) * g_; bd += texelFetch(b1, q, 0) * g_; c += texelFetch(c0, q, 0) * g_; cd += texelFetch(c1, q, 0) * g_; w += g_; }
+  vec4 a = only ? vec4(0.) : texelFetch(a0, px, 0), ad = only ? vec4(0.) : texelFetch(a1, px, 0); vec3 all = a.rgb + b.rgb / w + c.rgb / w * 1.7, dd = ad.xyz + bd.xyz / w + cd.xyz / w * 1.7; O = vec4(all + vec3(.018, .0215, .033), 1.); V = vec4(dd / max(lum(all), 1e-4), 1.); return;
+#else
+  if (p.z < -.02){ vec3 v = ex - p; float d = length(v); v /= d; sum = vec3(1., .86, .62) * 5. * max(0., dot(n, v) * .8 + .2) / (d * d + .6); if (k == 20 && MODE == 0){ O = vec4(sum, 1.); V = vec4(v * lum(sum), 1.); } return; }
+  p.z = clamp(p.z, .004, D - .004); vec3 o = p + n * (k == 20 ? .03 : .006); o.z = clamp(o.z, .006, D - .006); float rot = h1(uvec2(px)), ro2 = h1(uvec2(px) + 7919u);
+#if MODE == 0
+  for (int i = 0; i < NL; i++){ vec3 v0 = lp[i].xyz - p; float d0 = length(v0); if (d0 > 13. || abs(v0.y) > 9.) continue; for (int j = 0; j < 4; j++){ float a = (float(j) + rot) * 1.5708; vec3 v = v0 + vec3(cos(a) * .055, (float(j) - 1.5) * .055, sin(a) * .055); float d = length(v); v /= d; float c = dot(n, v); if (c <= 0.) continue; Hit h = trace(o, v, d - .05); if (h.f >= 0) continue; float f = 1. - pow(d / 13., 4.); vec3 e = lc[i] * lp[i].w * c * f * f / (d * d + .5) * .25; sum += e; dir += v * lum(e); } }
+  // Night sky in the windows, and the moon coming straight through them
+  for (int i = 0; i < NW; i++){ vec3 q = wn[i]; if (abs(q.x - p.x) > 9. || abs(q.y - p.y) > 7.) continue; float s = q.z < 1. ? 1. : -1.; for (int j = 0; j < 4; j++){ vec3 v = q + vec3((float(j % 2) - .5) * .5, (float(j / 2) - .5) * .8 + .1, s * .05) - p; float d = length(v); v /= d; float c = dot(n, v), e = max(0., -v.z * s); if (c <= 0. || e <= 0.) continue; Hit h = trace(o, v, d - .05); if (h.f >= 0) continue; vec3 l = vec3(.24, .42, .95) * 1.5 * c * e / (d * d + .15) * .25; sum += l; dir += v * lum(l); }
+    vec3 m = normalize(vec3(.32, 1.05, -s)); float c = dot(n, m); if (c > 0.){ float t = ((s > 0. ? 0. : D) - p.z) / m.z; if (t > .01){ vec3 h = p + m * t; vec2 r = h.xy - q.xy + vec2(0., .05); float ar = r.y < .1 ? .42 : .42 * sqrt(max(0., 1. - pow((r.y - .1) / .58, 1.5))); float in_ = smoothstep(.02, -.05, abs(r.x) - ar) * smoothstep(-.74, -.66, r.y) * step(r.y, .68); if (in_ > 0. && trace(o, m, t - .03).f < 0){ vec3 l = vec3(.42, .62, 1.) * 1.5 * c * in_; sum += l; dir += m * lum(l); } } } }
+#else
+  vec3 tx = normalize(abs(n.y) > .9 ? vec3(1., 0., 0.) : cross(vec3(0., 1., 0.), n)), ty = cross(n, tx); const int K = 40; for (int j = 0; j < K; j++){ float a = fract(rot + float(j) * .7548777) * 6.28318, r = fract(ro2 + float(j) * .5698403), s = sqrt(r); vec3 v = tx * cos(a) * s + ty * sin(a) * s + n * sqrt(1. - r); Hit h = trace(o, v, 26.); if (h.f < 0) continue; vec3 e = texelFetch(prev, spot(h, o + v * h.t), 0).rgb * (h.f == 2 ? vec3(.27, .245, .22) : h.f == 6 ? vec3(.20, .185, .17) : vec3(.36, .33, .30)); e = min(e, vec3(3.)); sum += e; dir += v * lum(e); } sum /= float(K); dir /= float(K);
+#endif
+  O = vec4(sum, 1.); V = vec4(dir, 1.);
+#endif
+}`;

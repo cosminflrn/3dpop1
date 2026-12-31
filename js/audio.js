@@ -1,16 +1,8 @@
+import { CAST, FIRE, RATE } from './foley.js';
 let C, M, N, mode = '', step = 0, next = 0;
 let muted = false; try { muted = localStorage.pop_mute === '1' } catch {}
 const hz = m => 440 * 2 ** ((m - 69) / 12);
 const env = (g, t, v, d, a = .005) => { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d) };
-function tone(f, t, d, v = .2, type = 'sine', to, a) {
-  const o = C.createOscillator(), g = C.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
-  if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); env(g, t, v, d, a); o.connect(g).connect(M); o.start(t); o.stop(t + d + (a || 0) + .1);
-}
-function noise(t, d, f, v = .2, q = 1, type = 'bandpass', to) {
-  const s = C.createBufferSource(), b = C.createBiquadFilter(), g = C.createGain(); s.buffer = N; s.loop = true;
-  b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); if (to) b.frequency.exponentialRampToValueAtTime(to, t + d);
-  env(g, t, v, d); s.connect(b).connect(g).connect(M); s.start(t, Math.random()); s.stop(t + d + .1);
-}
 // The players: a plucked lute, a reed flute, hand drums, low strings, all in one stone hall. Mode: D with a flat second and a sharp third
 let hall, bus, lay = {}; const plucks = new Map(), pan = (o, x) => { const p = C.createStereoPanner(); p.pan.value = x; o.connect(p); return p };
 const room = () => { hall = C.createConvolver(); const n = C.sampleRate * 2.6 | 0, b = C.createBuffer(2, n, C.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let l = 0; for (let i = 0; i < n; i++) { const t = i / C.sampleRate, k = Math.min(1, .12 + t * .5); l += (Math.random() * 2 - 1 - l) * (1 - k * .8); d[i] = l * Math.exp(-t * 2.3) * (t < .02 ? t / .02 : 1) } } hall.buffer = b; const w = C.createGain(); w.gain.value = .55; hall.connect(w).connect(M); bus = C.createGain(); bus.connect(M); for (const k of ['title', 'play', 'fight']) { const g = lay[k] = C.createGain(); g.gain.value = 0; g.connect(bus); const s = C.createGain(); s.gain.value = .5; g.connect(s).connect(hall) } };
@@ -33,41 +25,21 @@ const play16 = (s, g, n, t, d) => { const bar = n >> 4, i = n & 15, c = CH[s.pro
 export function music(m) { if (m === mode) return; mode = m; if (!C) return; const t = C.currentTime; for (const k in lay) { const g = lay[k].gain; g.cancelScheduledValues(t); g.setTargetAtTime(k === m ? SONG[k].gain : 0, t, k === m ? .25 : .5) } step = 0; next = t + .12 }
 function tick() { const s = SONG[mode]; if (!C || C.state !== 'running' || !s) return; const d = 15 / s.bpm; if (next < C.currentTime) next = C.currentTime + .05; while (next < C.currentTime + .35) { play16(s, lay[mode], step, next, d); next += d; step++ } }
 const run = (a, d, v = .4) => a.forEach((m, i) => { pluck(hall, m, C.currentTime + .02 + i * d, v * .9); pluck(M, m, C.currentTime + .02 + i * d, v) });
-const S = {
-  step: t => { noise(t, .045, 420 + Math.random() * 260, .13, 1.2); noise(t + .012, .03, 2100 + Math.random() * 700, .035, 1) },
-  jump: t => noise(t, .14, 500, .08, 1, 'bandpass', 1300),
-  land: t => { noise(t, .12, 220, .35, .8, 'lowpass'); tone(90, t, .1, .15, 'sine', 50) },
-  grab: t => noise(t, .07, 900, .16, 2),
-  hurt: t => { tone(240, t, .25, .15, 'sawtooth', 110); noise(t, .12, 700, .2) },
-  plate: t => { tone(170, t, .08, .22, 'square', 120); noise(t + .03, .1, 400, .2) },
-  gate: t => { for (let i = 0; i < 6; i++) noise(t + i * .07, .06, 900 + i * 90, .14, 5) },
-  clank: t => noise(t, .04, 1300, .07, 6),
-  slab: t => { noise(t, .7, 300, .4, .7, 'lowpass', 90); for (let i = 0; i < 5; i++) noise(t + .1 + Math.random() * .5, .05, 1500, .1, 2) },
-  rattle: t => { for (let i = 0; i < 5; i++) noise(t + i * .07, .04, 700, .15, 3) },
-  spike: t => { noise(t, .12, 3200, .16, 6, 'bandpass', 6000); tone(900, t, .1, .05, 'triangle', 1800) },
-  press: t => { tone(75, t, .3, .4, 'sine', 35); noise(t, .16, 260, .4, .7, 'lowpass') },
-  draw: t => noise(t, .28, 2200, .12, 8, 'bandpass', 6500),
-  swing: t => noise(t, .16, 800, .15, 1.5, 'bandpass', 2600),
-  clash: t => { const k = .94 + Math.random() * .12; [1130, 1870, 2790, 4130, 5670].forEach((f, i) => tone(f * k, t, .42 - i * .06, .06, 'triangle')); noise(t, .05, 5200, .3, 1) },
-  hit: t => { noise(t, .1, 500, .4, 1); tone(130, t, .16, .25, 'square', 60) },
-  drink: t => [0, .12, .24].forEach((d, i) => tone(260 + i * 70, t + d, .09, .13, 'sine', 420 + i * 70)),
-  heal: () => run([69, 70, 74, 78], .09),
-  blade: () => run([50, 57, 62, 66, 69, 74], .12, .5),
-  down: () => run([50, 54, 57, 62, 66], .11, .5),
-  door: () => run([50, 57, 62, 63, 66], .16, .45),
-  win: () => run([62, 66, 69, 74, 75, 74, 78, 81], .17, .5),
-  parry: t => { tone(1480, t, .5, .2, 'triangle', 1430); tone(2960, t, .35, .1); tone(5230, t, .2, .06); noise(t, .08, 6200, .3, 2) },
-  brk: t => { noise(t, .16, 900, .4, .8, 'lowpass', 200); tone(190, t, .2, .22, 'square', 70); noise(t, .12, 4200, .2, 3) },
-  tell: t => tone(1900, t, .12, .05, 'triangle', 2300), warn: t => { tone(150, t, .5, .2, 'sawtooth', 210); tone(2400, t, .3, .06, 'triangle', 1800) },
-  die: () => run([63, 62, 58, 51, 50], .22, .5)
-};
-export const sfx = n => { if (C && C.state === 'running') S[n](C.currentTime) };
+// Few notes for the big moments; everything else is foley
+const TUNES = { heal: () => run([69, 70, 74, 78], .09), blade: () => run([50, 57, 62, 66, 69, 74], .12, .5), down: () => run([50, 54, 57, 62, 66], .11, .38), door: () => run([50, 57, 62, 63, 66], .16, .45), win: () => run([62, 66, 69, 74, 75, 74, 78, 81], .17, .5) };
+const takes = {}, last = {}; let fx, fire;
+// Made while the bar fills, one take at a time
+export async function rehearse(tell) { const jobs = []; for (const k in CAST) { takes[k] = []; for (let i = 0; i < CAST[k][0]; i++) jobs.push(k) } let n = 0, t = performance.now(); for (const k of jobs) { const d = CAST[k][3](); let m = 0; for (const x of d) m = Math.max(m, Math.abs(x)); for (let i = 0; i < d.length; i++) d[i] *= .9 / (m || 1); takes[k].push(d); n++; if (performance.now() - t > 30) { tell(n / jobs.length); await new Promise(r => setTimeout(r)); t = performance.now() } } takes.fire = [FIRE()] }
+const cut = d => { if (d.b) return d.b; const b = C.createBuffer(1, d.length, RATE); b.copyToChannel(d, 0); return d.b = b };
+export const sfx = (n, v = 1) => { if (!C || C.state !== 'running') return; if (TUNES[n]) return TUNES[n](); const q = takes[n]; if (!q?.length) return; let i = Math.random() * q.length | 0; if (i === last[n]) i = (i + 1) % q.length; last[n] = i; const s = C.createBufferSource(), g = C.createGain(), w = C.createGain(); s.buffer = cut(q[i]); s.playbackRate.value = .96 + Math.random() * .08; g.gain.value = CAST[n][1] * v; w.gain.value = CAST[n][2] * v; s.connect(g).connect(fx); s.connect(w).connect(hall); s.start() };
+// Torches near him: how loud
+export const flames = v => { if (!C || C.state !== 'running' || !takes.fire) return; if (!fire) { const s = C.createBufferSource(); fire = C.createGain(); fire.gain.value = 0; s.buffer = cut(takes.fire[0]); s.loop = true; s.connect(fire).connect(fx); s.start() } fire.gain.setTargetAtTime(v, C.currentTime, .25) };
 export function wake() {
   if (!C) {
     C = new (window.AudioContext || webkitAudioContext)(); M = C.createGain(); M.gain.value = muted ? 0 : .8;
     const k = C.createDynamicsCompressor(); M.connect(k).connect(C.destination);
     N = C.createBuffer(1, C.sampleRate, C.sampleRate); const d = N.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    room(); const m = mode; mode = ''; music(m); setInterval(tick, 80);
+    room(); fx = C.createGain(); fx.gain.value = .95; fx.connect(M); const m = mode; mode = ''; music(m); setInterval(tick, 80);
   }
   if (C.state !== 'running') C.resume();
 }
