@@ -2,7 +2,7 @@
 const { abs, sign, min, max, sin, PI, hypot, atan2, random, exp } = Math, wrap = a => atan2(sin(a), Math.cos(a));
 // hit: contact, chain: next cut allowed, end: free again, go: ground covered, dmg, reach
 export const MOVE = { s1: { hit: .19, chain: .3, end: .5, go: .5, dmg: 1, reach: 2.05 }, s2: { hit: .17, chain: .3, end: .5, go: .45, dmg: 1, reach: 2.05 }, s3: { hit: .28, chain: 9, end: .7, go: .7, dmg: 2, reach: 2.15 }, stab: { hit: .16, chain: .4, end: .55, go: .9, dmg: 3, reach: 2.6 }, heavy: { hit: .9, chain: 9, end: 1.75, go: 1.5, dmg: 1, reach: 2.35 } };
-const GAP = 1.02, PARRY = .24, NEXT = { s1: 's2', s2: 's3' };
+const GAP = 1.02, PARRY = .28, NEXT = { s1: 's2', s2: 's3' };
 export function duel(g) {
   const { H, I, tap, used, slide, fx, sfx } = g, p = H.p, spot = e => [(p.x + e.x) / 2, p.y + 1.25, (p.z + e.z) / 2];
   const apart = (a, b, dt) => { const dx = a.x - b.x, d = abs(dx); if (d < GAP) slide(a, (sign(dx) || 1) * (GAP - d) * min(1, dt * 14), 0, true) }, drift = (o, q, dt) => { if (abs(q.kx || 0) > .05) { slide(o, q.kx * dt, 0, true); q.kx *= exp(-8 * dt) } else q.kx = 0 };
@@ -24,7 +24,7 @@ export function duel(g) {
   // His edge arrives
   function land(e, m, k) {
     const at = spot(e), f = sign(e.x - p.x) || 1; if (e.st === 'block' && k !== 'stab') { e.poise -= m.dmg; e.t = 0; e.jar = .26; e.kx = f * 1.6; H.kx = -f * 1.2; sfx('clash'); fx.spark(...at, 16); g.slow(.05, .05); if (e.poise <= 0) { e.st = 'broke'; e.t = 0; e.poise = 3; sfx('brk'); fx.spark(...at, 26) } return }
-    e.hp -= m.dmg; e.sting++; e.calm = 0; sfx('hit'); fx.blood(e.x - f * .15, e.y + 1.25, e.z, f); g.slow(e.hp <= 0 ? .6 : .07, e.hp <= 0 ? .22 : .06); g.shake(.12); e.flash = 1; if (e.hp <= 0) return g.kill(e, f);
+    e.hp -= m.dmg; if (k !== 'stab') e.sting++; e.calm = 0; sfx('hit'); fx.blood(e.x - f * .15, e.y + 1.25, e.z, f); g.slow(e.hp <= 0 ? .6 : .07, e.hp <= 0 ? .22 : .06); g.shake(.12); e.flash = 1; if (e.hp <= 0) return g.kill(e, f);
     e.kx = f * (m.dmg > 1 ? 3.2 : 1.8); if (e.st === 'heavy' && m.dmg < 2 || e.st === 'broke' && e.t < .6) return; e.st = 'hurt'; e.t = 0 }
   // A guard walks up, stands his ground, shows the blow, commits, and is open afterwards
   function guard(e, dt) {
@@ -34,8 +34,8 @@ export function duel(g) {
     if (st === 'ready') { turn(6); apart(e, p, dt); e.cool -= dt; e.sp = (e.sp || 0) + ((d > e.keep + (e.walks ? .05 : .45) ? d > 4 ? 2.1 : 1.3 : 0) - (e.sp || 0)) * min(1, dt * 5); e.walks = d > e.keep + (e.walks ? .05 : .45); if (e.sp > .15) walk(e.sp, max(-.5, min(.5, (p.z - e.z) * .7))); if (H.st === 'dead') return;
       if (e.cool <= 0 && d < 2.7 && abs(p.y - e.y) < 1 && (H.mode === 'duel' || d < 2.4)) { e.turn = (e.turn || 0) + 1; const q = e.turn % e.brute === 0 ? 'heavy' : e.turn % 2 ? 's1' : 'combo'; to(q === 'heavy' ? 'heavy' : 's1', { more: q === 'combo' ? 1 : 0, hit: false, whoosh: false, wind: q === 'heavy' ? .25 : e.slow }); fx.glint(e, q === 'heavy'); sfx(q === 'heavy' ? 'warn' : 'tell'); g.cue(q === 'heavy' ? 'dodge' : 'block', q === 'heavy' ? .25 + MOVE.heavy.hit : e.slow + .15) } return }
     if (MOVE[st]) { const m = MOVE[st], w = e.wind, T = e.t < w ? 0 : e.t - w, hit = m.hit - (st !== 'heavy' && w ? .1 : 0); if (e.t < w + hit) { turn(st === 'heavy' ? 3.5 : 6); if (d > GAP + .45 && T > (st === 'heavy' ? .5 : -1)) { const x0 = e.x; slide(e, s * min(st === 'heavy' ? 4 : 2.6, (d - GAP - .3) * 8) * dt, (p.z - e.z) * dt, true); e.x = min(max(e.x, min(x0, e.x0)), max(x0, e.x1)) } } apart(e, p, dt); if (!e.whoosh && T >= hit - .06) { e.whoosh = true; sfx('swing') } if (!e.hit && T >= hit) { e.hit = true; strike(e, m, st) } if (e.st !== st) return; if (e.more > 0 && T > hit + .24) return to(NEXT[st] || 's1', { more: e.more - 1, hit: false, whoosh: false, wind: .16 }); if (T > m.end + (st === 'heavy' ? 0 : .15)) to('ready', { cool: e.rest * (.7 + random() * .6), sp: 0 }); return }
-    if (st === 'block') { turn(6); if (e.t > e.hold) to('ready', { cool: random() < .4 ? .1 : e.rest * .5, sp: 0 }); return }
-    if (st === 'hurt') { if (e.t > .42) to('ready', { cool: max(.45, min(e.cool, .9)), sp: 0 }); return } if (st === 'broke' && e.t > 1.2) to('ready', { cool: .5, sp: 0 }) }
+    if (st === 'block') { turn(6); if (e.t > e.hold) { const q = e.sure || random() < .4; e.sure = false; to('ready', { cool: q ? .12 : e.rest * .5, sp: 0 }) }; return }
+    if (st === 'hurt') { if (e.sting > 1 && e.t > .15) { e.sting = 0; return to('block', { hold: .62, sure: true }) } if (e.t > .42) to('ready', { cool: max(.45, min(e.cool, .9)), sp: 0 }); return } if (st === 'broke' && e.t > 1.2) to('ready', { cool: .5, sp: 0 }) }
   // Their edge arrives
   function strike(e, m, k) {
     const f = sign(p.x - e.x) || 1, at = spot(e); if (abs(p.x - e.x) > m.reach || abs(p.z - e.z) > (k === 'heavy' ? .75 : 1) || abs(p.y - e.y) > 1 || H.st === 'dead' || H.dodge > 0 || H.inv > .1) return;

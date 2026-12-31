@@ -8,8 +8,9 @@ A 1989-style dungeon platformer rebuilt in 3D for the browser. The Royal Heir is
 | Run, back up, strafe | W, S, A D | Stick |
 | Turn | Mouse | Drag right side |
 | Leap. In a fight: dodge | Space | Jump |
-| Climb: hold a moment, he does the rest | Space | Jump |
-| Hang on, walk softly, take | Shift or E | Use |
+| Climb: leap at a ledge, keep going | Space, W | Jump, stick up |
+| Let go of a ledge | S or C | Stick down |
+| Walk softly, take | Shift or E | Use |
 | Crouch. Back to a ledge: climb down | C | Low |
 | Strike, up to three in a row | LMB or F | Sword |
 | Block. At the last moment: parry | RMB or Q, hold | Parry, hold |
