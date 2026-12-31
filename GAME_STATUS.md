@@ -1,21 +1,21 @@
 # Status
-**3DPoP1, ninth build, 1989 feel. Level 1 only.**
+**3DPoP1, tenth build, 1989 feel. Level 1 only.**
 
 Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 
 ## Done
 - Set: passages 2.75 m wide. The map is fixed: change it only when asked
 - Look: weathered stone, glazed star tiles, carpets, all grown by the graphics card at load. Light is traced once at load behind the loading bar (two bounces) and baked, so play only reads pictures. One lamp near him casts moving shadows
-- People: hero blond, white linen, barefoot. Guards in purple, scale armour and turban. CC0 base mesh, simulated cloth, painted skin, packed as text. Shoulders swing without twisting, skin under the shirt is not drawn
-- Camera: the mouse turns it and him. It never swings round by itself. It looks over his shoulder, keeps true proportions on wide screens, and falls with him: the floor it crosses fades. Things close to the lens melt away grain by grain
-- Movement: he faces where the camera looks. W 5.2 m/s, strafe 3.3, back 2.2. He gathers speed and skids to a stop. Shift takes one careful step at a time, never over an edge. Standing leap winds up for a blink, running leap is instant. Running at a wall or under a lip, one leap takes the ledge. A leap stretches to clear the gap ahead, up to 2 empty tiles. He goes over an edge only at a run or by leaning on it; soft steps, crouching and backing off never do. A single jump neither climbs nor holds: keep W pressed to climb, hold Shift to hang, C or S lets go. Climbing down gives a moment to find Shift. Shut gates stop a climb, and never close on him
+- People: hero blond, hair short and combed back, brown brows, light stubble, muted blue eyes, a worried look, white linen, barefoot. His shirt is cut from his own body and moves with it, the skin under it is not drawn, so it never clips. Guards in worn plum or wine cloth, scale armour and turban. CC0 base mesh, simulated ribbons, painted skin, packed as text
+- Camera: behind him, over the shoulder. The mouse looks round freely and it comes home by itself. It stays out of stone, goes under arches, looks ahead when he falls. Nothing fades or melts to let it see
+- Movement: one line, forward and back. W 5.2 m/s, S 1.7, Q about turn. He gathers speed, skids to a stop, slows before walls. W or S over an edge drops him. With Shift he steps to the edge; the first time a foot goes out and comes back, the second time he falls. Falling forwards, Shift held catches the far ledge; falling backwards, press Shift again to catch his own. Standing leap: long wind-up, low and flat, deep landing; W and Space in either order. Running leap is instant. Running at a wall or under a lip, one leap takes the ledge. A leap stretches to clear up to 2 empty tiles and never ends in a wall. A single jump neither climbs nor holds: keep W pressed to climb, hold Shift to hang, C or S lets go. Shut gates stop a climb, and never close on him
 - Fights: as in 1989. Side on, measured fencing steps, one lunge, parry, answer. Every hit is one life. A guard hit once parries the next blow and strikes back; a strike right after a parry always lands. Guards have 3 and 4 lives
 - Falls: one storey safe, two cost a life, three kill. Hanging first makes two storeys free, so the first drop costs nothing
 - Loose tiles rattle, tip, fall and shatter into pieces. Spikes, five timed gates, plates, exit leaf and an endless stair
 - Death: limp bodies with real joints, pinned on spikes, dropped swords
-- Motion: captures of real people for walking, running, backing up, sidestepping and leaping, with the arms opened up. Everything between is posed: standing, wary, falling, landing, stopping, crouching, guard stance, careful step, lunge, parry, spring back, pick-up. Unarmed, he raises his hands when a guard comes. Legs and arms can play different moves. Same result at any refresh rate
-- Music: slow lute, flute and low strings in D minor, mostly quiet, a soft drum in fights. Made in code
-- Sounds: made in code at load, several takes each, all at one soft level. Breath and cloth, never a voice
+- Motion: captures of real people for walking, running, backing up and leaping. Everything between is posed after the 1989 drawings: wind-up, flight, landing, skid, about turn, foot over the edge, fall, jump up. Hands lie on top of a ledge; hands, knees, feet and head stay out of walls and floors. Unarmed, he raises his hands when a guard comes. Same result at any refresh rate
+- Music: lute, flute, drum and low strings in title and play, a slow quiet track in fights. Made in code
+- Sounds: made in code at load, several takes each: short, dry and close, almost no echo, tuned to the 1989 ones. No voices
 - Checkpoints, 60-minute clock, saved progress, title, pause, retry, prompts
 - Mouse: a click takes it, Esc or leaving the window frees it and pauses, resuming takes it back
 
