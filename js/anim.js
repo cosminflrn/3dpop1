@@ -18,7 +18,7 @@ export function mix(a, b, w) { if (w <= 0) return a; for (let i = 0; i < 3; i++)
 // Gait: p from 0 to 1, the right foot lands at 0
 const swap = [0, 1, 2, 3, 6, 7, 4, 5, 11, 12, 13, 8, 9, 10], flip = a => { const o = new Float32Array(DIM); o[0] = -a[0]; o[1] = a[1]; o[2] = a[2]; for (let b = 0; b < 14; b++) { const i = 3 + b * 4, j = 3 + swap[b] * 4; o[i] = a[j]; o[i + 1] = -a[j + 1]; o[i + 2] = -a[j + 2]; o[i + 3] = a[j + 3] } return o };
 // go: from where he looks, 0 ahead, PI behind. A stride is two steps
-export const kindOf = (go, v) => Math.abs(go) > 1.5 ? 'back' : 'run', setOf = (k, low) => k === 'back' ? 'back' : low > .5 ? 'low' : 'go', stride = (k, v, low) => span(v, setOf(k, low)), legs = (k, p, v, low) => pose(p, v, setOf(k, low));
+export const kindOf = (go, v) => Math.abs(go) > 1.5 ? 'back' : 'run', setOf = (k, low) => k === 'back' ? 'back' : low > .5 ? 'low' : 'go', stride = (k, v, low) => span(v, setOf(k, low)), legs = (k, p, v, low, free, easy) => pose(p, v, setOf(k, low), free, easy);
 // The same move led by the other foot
 export const mirror = k => CLIP[k + '2'] = { ...CLIP[k], keys: CLIP[k].keys.map(flip) };
 // Tilt of the blade from upright, in twelfths of a second through each move

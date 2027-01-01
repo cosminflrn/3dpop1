@@ -1,5 +1,5 @@
 # Status
-**3DPoP1, fourteenth build, 1989 feel. Level 1 only.**
+**3DPoP1, fifteenth build, 1989 feel. Level 1 only.**
 
 Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 
@@ -13,7 +13,7 @@ Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 - Falls: one storey safe, two cost a life, three kill. Hanging first makes two storeys free, so the first drop costs nothing
 - Loose tiles rattle, tip, fall and shatter into pieces. Spikes, five timed gates, plates, exit leaf and an endless stair
 - Death: limp bodies with real joints, pinned on spikes, dropped swords
-- Steps: walk, jog, run, creep and backing up are one gait worked out for any speed. Heel, sole and toes roll over the ground, the free leg folds and reaches, arms and ribs answer the legs, steps sound when a foot lands. Guards use it too
+- Steps: walk, jog, run, creep and backing up are one gait worked out for any speed. Heel, sole and toes roll over the ground, the free leg folds and reaches, arms and ribs answer the legs, steps sound when a foot lands. Near a wall the arms swing less, so they never hit it. Guards use it too
 - Moves: wind-up, flight, landing, skid, about turn, foot over the edge, fall, jump up, hang, climb and drinking are posed by hand after the 1989 game. Skids and running leaps start from whichever foot is landing. Hands lie on top of a ledge; hands, knees, feet and head stay out of walls and floors. Unarmed, he raises his hands when a guard comes. Same result at any refresh rate
 - Music: lute, flute, drum and low strings in title and play, a slow quiet track in fights. Made in code
 - Sounds: made in code at load, several takes each: short, dry and close, almost no echo, tuned to the 1989 ones. No voices
