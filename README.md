@@ -6,10 +6,8 @@ A 1989-style dungeon platformer rebuilt in 3D for the browser. The Royal Heir is
 | | Windows | Android |
 |---|---|---|
 | Run, back up | W, S | Stick up, down |
-| 2.5D view: left, right | A, D | Stick left, right |
 | About turn | Q | Turn |
-| Change view | V | Pause, View |
-| 3D view: camera up, down | Mouse | Drag right side |
+| Look up, down | Mouse | Drag right side |
 | Jump up. Then keep going to climb | Space, hold W | Jump, hold stick up |
 | Leap | W + Space, either first | Stick up + Jump |
 | Hold a ledge | Shift, hold | Use, hold |
