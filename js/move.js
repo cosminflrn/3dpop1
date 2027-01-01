@@ -3,7 +3,7 @@ import { C, tile, ground, hit, gates, knock, pin, exit, traps, arches } from './
 import { duel } from './duel.js';
 // Free running: speed, slides and turns have weight, but the first step is instant. Ledges are found by reach, not by tile
 const { abs, sign, min, max, sin, cos, PI, hypot, atan2 } = Math, clamp = (v, a, b) => max(a, min(b, v)), soft = k => (k = clamp(k, 0, 1), k * k * (3 - 2 * k)), wrap = a => atan2(sin(a), cos(a));
-const RUN = 5.2, BACK = 1.7, WALK = 1.5, CRAWL = 1.4, G = 15, HANG = 2.02, RISE = .28, CLIMB = 1.15, PACE = .66, BODY = .40;
+const RUN = 5.2, BACK = 1.7, WALK = 1.5, CRAWL = 1.4, G = 15, HANG = 2.02, RISE = .28, CLIMB = 1.3, PACE = .66, BODY = .40;
 export const H = { p: { x: 0, y: 0, z: Z }, f: 1, yaw: PI / 2, st: 'run', mode: 'stand', t: 0, hp: 3, go: 0, low: false, k: 0, sword: false, armed: false, vx: 0, vz: 0, v: 0 };
 export const floor = (x, y) => abs(ground(x, y + .1) - y) < .15, solid = (x, y, h = 1.65) => hit(x, y + .05, h), rim = (i, d) => (d > 0 ? i + 1 : i) * W, spiky = (i, y) => traps.some(t => t.i === i && abs(t.y - y) < .1);
 // How far to the brink in direction d, up to 4 m
@@ -56,7 +56,7 @@ export function mover(g) {
     if (m === 'land') { const s = Math.exp(-dt * 7); H.vx *= s; H.vz *= s; slide(p, H.vx * dt, H.vz * dt, true); H.v = hypot(H.vx, H.vz); if (H.t >= H.dur || H.dur < .6 && H.t > .36 && w.m) stand(); else return }
     if (m === 'away' && (H.t >= H.dur || w.m)) { H.armed = false; stand() }
     H.low = I.low;
-    if (push) { const d = -H.f, b = brink(p.x, p.y, d), i = tile(p.x + d * b - d * .1), n = i + d; if (b < 1.05 && abs(sin(H.yaw)) > .6 && !solid(C(n), p.y - 2.2, 1.6) && !barred(p.x, p.x + d)) { H.low = false; mode('down', .75); H.x0 = p.x; H.l = { n: i, y: p.y, d: H.f, x: rim(i, d) + d * .36 }; g.sfx('grab'); return } }
+    if (push) { const d = -H.f, b = brink(p.x, p.y, d), i = tile(p.x + d * b - d * .1), n = i + d; if (b < 1.05 && abs(sin(H.yaw)) > .6 && !solid(C(n), p.y - 2.2, 1.6) && !barred(p.x, p.x + d)) { H.low = false; mode('down', .85); H.x0 = p.x; H.l = { n: i, y: p.y, d: H.f, x: rim(i, d) + d * .36 }; g.sfx('grab'); return } }
     const door = exit.o > .5 && abs(p.x - exit.x) < 1.25 && abs(p.y - exit.y) < .3; if (door && press) { H.x0 = p.x; H.z0 = p.z; H.y0 = H.yaw; H.vx = H.vz = 0; return mode('leave') }
     if (press) { const it = g.item(); if (it) { H.vx = H.vz = 0; H.yaw = atan2(it.x - p.x || H.f * .1, .1); H.f = sign(sin(H.yaw)) || 1; g.take(it); return mode('take', it.k === 'sword' ? 2.0 : 1.7) } }
     if (used('jump')) return jump(w);

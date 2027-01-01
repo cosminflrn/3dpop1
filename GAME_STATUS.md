@@ -1,13 +1,13 @@
 # Status
-**3DPoP1, thirteenth build, 1989 feel. Level 1 only.**
+**3DPoP1, fourteenth build, 1989 feel. Level 1 only.**
 
 Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 
 ## Done
 - Set: passages 2.75 m wide. The map is fixed: change it only when asked
 - Look: weathered stone, glazed star tiles, carpets, all grown by the graphics card at load. Light is traced once at load behind the loading bar (two bounces) and baked, so play only reads pictures. One lamp near him casts moving shadows
-- People: hero blond, hair short and combed back, face and skin taken from video of a real person with his consent, muted blue eyes, white linen, barefoot. His shirt is cut from his own body and moves with it, the skin under it is not drawn, so it never clips. The sash sits on the cloth and bends with it, its ends hang at his left hip and stay off his legs; sash and cuffs are closed inside. Guards in worn plum or wine cloth, scale armour and turban. CC0 base mesh, simulated ribbons, painted skin, packed as text
-- Camera: behind him, over the shoulder. The mouse looks round freely and it comes home by itself. With a wall at his back it comes round to his shoulder, so he never leaves the picture. It stays out of stone, goes under arches, looks ahead when he falls. Nothing fades or melts to let it see
+- People: hero blond, hair short and combed back, face and skin taken from video of a real person with his consent, muted blue eyes, white linen, barefoot. His shirt is cut from his own body and moves with it, the skin under it is not drawn, so it never clips. The sash sits on the cloth and bends with it, its ends hang behind his left hip and stay off his legs; his hands rest on the cloth, never in it; sash and cuffs are closed inside. Guards in worn plum or wine cloth, scale armour and turban. CC0 base mesh, simulated ribbons, painted skin, packed as text
+- Camera: behind him. It has a body of its own on a spring: it glides, slides along stone, sees ledges, arches and torches coming, keeps an arm's length from him and comes round to his shoulder when a wall is at his back. The mouse looks round freely and it comes home by itself. Nothing ever fades
 - Movement: one line, forward and back. W 5.2 m/s, S 1.7, Q about turn. He gathers speed, skids to a stop, slows before walls. W or S over an edge drops him. With Shift he steps to the edge; the first time a foot goes out and comes back, the second time he falls. Falling forwards, Shift held catches the far ledge; falling backwards, press Shift again to catch his own. Standing leap: long wind-up, low and flat, deep landing; W and Space in either order. Running leap is instant. Running at a wall or under a lip, one leap takes the ledge. A leap stretches to clear up to 2 empty tiles and never ends in a wall. A single jump neither climbs nor holds: keep W pressed to climb, hold Shift to hang, C or S lets go. Shut gates stop a climb, and never close on him
 - Fights: as in 1989. Side on, measured fencing steps, one lunge, parry, answer. Every hit is one life. A guard hit once parries the next blow and strikes back; a strike right after a parry always lands. Guards have 3 and 4 lives
 - Falls: one storey safe, two cost a life, three kill. Hanging first makes two storeys free, so the first drop costs nothing
