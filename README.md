@@ -24,6 +24,4 @@ His blade glints: parry. Then strike at once, he cannot stop it. Mashing gets yo
 
 Local: `python -m http.server`
 
-Creeping, backing up and leaping use motion capture from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
-
 Bodies are built on the MakeHuman base mesh, released as CC0.
