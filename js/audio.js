@@ -1,4 +1,5 @@
 import { CAST, FIRE, RATE } from './foley.js';
+import { TAKES } from './takes.js';
 let C, M, N, mode = '', step = 0, next = 0;
 let muted = false; try { muted = localStorage.pop_mute === '1' } catch {}
 const hz = m => 440 * 2 ** ((m - 69) / 12);
@@ -16,8 +17,8 @@ const hit = (to, k, t, v) => { const n = (f, q, d, g_, ty = 'bandpass') => { con
 const PH = [[69,6,70,2,69,2,67,2,66,4, 67,4,66,2,63,2,62,8], [74,6,72,2,70,4,69,4, 70,2,69,2,67,4,66,8], [62,2,63,2,66,4,67,2,69,6, 70,2,72,2,70,2,69,2,69,8], [78,4,75,2,74,6,72,4, 75,2,74,2,72,2,70,2,69,8], [67,2,66,2,63,2,66,2,63,4,62,4, 62,16]], CH = { i: [38, 45, 50, 53], iv: [43, 50, 55, 58], I: [38, 45, 50, 54], II: [39, 46, 51, 55], IV: [43, 50, 55, 58], VII: [36, 43, 48, 51] };
 const SONG = {
   title: { bpm: 88, gain: 1.35, prog: ['I', 'I', 'II', 'I', 'IV', 'I', 'VII', 'I'], tune: [2, 0, 3, 4], drum: 'D..kT..kD.D.T.kj', arp: [0, 2, 1, 2, 3, 2, 1, 2], pad: .030 },
-  play: { bpm: 74, gain: 1.15, prog: ['I', 'I', 'II', 'I', 'IV', 'VII', 'II', 'I'], tune: [0, -1, 1, -1, 2, -1, 4, -1, 3, -1, -1, -1], drum: 'D.....k...T....k', arp: [0, -1, 2, -1, 1, 3, -1, 2], pad: .026 },
-  fight: { bpm: 84, gain: 1.1, prog: ['i', 'i', 'iv', 'i'], drum: 'D.....D...T.....', arp: [0, -1, 2, 0, -1, 2, 1, -1], pad: .010 }
+  play: { bpm: 74, gain: .50, prog: ['I', 'I', 'II', 'I', 'IV', 'VII', 'II', 'I'], tune: [0, -1, 1, -1, 2, -1, 4, -1, 3, -1, -1, -1], drum: 'D.....k...T....k', arp: [0, -1, 2, -1, 1, 3, -1, 2], pad: .026 },
+  fight: { bpm: 84, gain: .85, prog: ['i', 'i', 'iv', 'i'], drum: 'D.....D...T.....', arp: [0, -1, 2, 0, -1, 2, 1, -1], pad: .010 }
 };
 const play16 = (s, g, n, t, d) => { const bar = n >> 4, i = n & 15, c = CH[s.prog[bar % s.prog.length]], low = s === SONG.fight, h = (Math.random() - .5) * .012, k = s.drum[i]; if (k !== '.') hit(g, k, t + Math.max(0, h * .6), low ? k === 'D' ? .22 : .10 : (k === 'D' ? .375 : .18) * (.85 + Math.random() * .3)); if (i === 0) low ? strings(g, [c[0], c[1]], t, d * 14, s.pad, 420, 1.4) : strings(g, [c[0], c[1], c[2]], t, d * 15.5, s.pad, 620, .7);
   if (i % 2 === 0) { const a = s.arp[i / 2]; if (a >= 0 && !(s === SONG.play && bar % 8 > 5 && i > 8)) pluck(g, c[a] + 12, t + Math.max(0, h), (low ? i ? .13 : .18 : i % 8 ? .17 : .25) * (.8 + Math.random() * .3), -.25) }
@@ -29,9 +30,16 @@ const run = (a, d, v = .4) => a.forEach((m, i) => { pluck(hall, m, C.currentTime
 const TUNES = { heal: () => run([69, 70, 74, 78], .09), blade: () => run([50, 57, 62, 66, 69, 74], .12, .5), down: () => run([50, 54, 57, 62, 66], .11, .38), door: () => run([50, 57, 62, 63, 66], .16, .45), win: () => run([62, 66, 69, 74, 75, 74, 78, 81], .17, .5) };
 const takes = {}, last = {}; let fx, fire;
 // Made while the bar fills, one take at a time
-export async function rehearse(tell) { const jobs = []; for (const k in CAST) { takes[k] = []; for (let i = 0; i < CAST[k][0]; i++) jobs.push(k) } let n = 0, t = performance.now(); for (const k of jobs) { const d = CAST[k][3](); let m = 0; for (const x of d) m = Math.max(m, Math.abs(x)); for (let i = 0; i < d.length; i++) d[i] *= .9 / (m || 1); takes[k].push(d); n++; if (performance.now() - t > 30) { tell(n / jobs.length); await new Promise(r => setTimeout(r)); t = performance.now() } } takes.fire = [FIRE()] }
-const cut = d => { if (d.b) return d.b; const b = C.createBuffer(1, d.length, RATE); b.copyToChannel(d, 0); return d.b = b };
-export const sfx = (n, v = 1) => { if (!C || C.state !== 'running') return; if (TUNES[n]) return TUNES[n](); const q = takes[n]; if (!q?.length) return; let i = Math.random() * q.length | 0; if (i === last[n]) i = (i + 1) % q.length; last[n] = i; const s = C.createBufferSource(), g = C.createGain(), w = C.createGain(); s.buffer = cut(q[i]); s.playbackRate.value = .96 + Math.random() * .08; g.gain.value = CAST[n][1] * v; w.gain.value = CAST[n][2] * v; s.connect(g).connect(fx); s.connect(w).connect(hall); s.start() };
+export async function rehearse(tell) { const jobs = []; for (const k in CAST) { takes[k] = []; for (let i = 0; i < CAST[k][0]; i++) jobs.push(k) } let n = 0, t = performance.now(); for (const k of jobs) { const d = CAST[k][3](); let m = 0; for (const x of d) m = Math.max(m, Math.abs(x)); for (let i = 0; i < d.length; i++) d[i] *= .9 / (m || 1); takes[k].push(d); n++; if (performance.now() - t > 30) { tell(n / jobs.length); await new Promise(r => setTimeout(r)); t = performance.now() } } takes.fire = [FIRE()]; await recorded() }
+// Recorded takes replace the made ones; without them the made ones stay
+async function recorded() { try { const d = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await (await fetch('media/sounds.mp3')).arrayBuffer()), a = d.getChannelData(0); for (const k in TAKES) takes[k] = TAKES[k][2].map(([t, n]) => { let i = Math.max(0, (t - .03) * d.sampleRate | 0); const e = Math.min(a.length, (t + n + .05) * d.sampleRate | 0); while (i < e && Math.abs(a[i]) < .006) i++; const q = a.slice(i, e); q.rate = d.sampleRate; return q }) } catch { } }
+// The hall itself: air, drips, far iron. One long take that goes round
+const air = new Audio('media/hall.mp3'); air.loop = true; air.preload = 'auto';
+const cut = d => { if (d.b) return d.b; const b = C.createBuffer(1, d.length, d.rate || RATE); b.copyToChannel(d, 0); return d.b = b };
+// A body is cloth, skin and a voice: what sounds along with what, how often
+const ALSO = { jump: ['effort', .45], hurt: ['pain', 1], die: ['dying', 1], groan: ['foedie', 1] };
+const one = (n, v) => { const q = takes[n]; if (!q?.length) return; let i = Math.random() * q.length | 0; if (i === last[n]) i = (i + 1) % q.length; last[n] = i; const s = C.createBufferSource(), g = C.createGain(), w = C.createGain(), k = TAKES[n] || [CAST[n][1], CAST[n][2]]; s.buffer = cut(q[i]); s.playbackRate.value = .95 + Math.random() * .1; g.gain.value = k[0] * v; w.gain.value = k[1] * k[0] * v * 2.2; s.connect(g).connect(fx); s.connect(w).connect(hall); s.start() };
+export const sfx = (n, v = 1) => { if (!C || C.state !== 'running') return; if (TUNES[n]) return TUNES[n](); const a = ALSO[n]; if (a && takes[a[0]] && Math.random() < a[1]) one(a[0], v); if (!(a && n !== 'jump' && takes[a[0]])) one(n, v) };
 // Torches near him: how loud
 export const flames = v => { if (!C || C.state !== 'running' || !takes.fire) return; if (!fire) { const s = C.createBufferSource(); fire = C.createGain(); fire.gain.value = 0; s.buffer = cut(takes.fire[0]); s.loop = true; s.connect(fire).connect(fx); s.start() } fire.gain.setTargetAtTime(v, C.currentTime, .25) };
 export function wake() {
@@ -39,9 +47,9 @@ export function wake() {
     C = new (window.AudioContext || webkitAudioContext)(); M = C.createGain(); M.gain.value = muted ? 0 : .8;
     const k = C.createDynamicsCompressor(); M.connect(k).connect(C.destination);
     N = C.createBuffer(1, C.sampleRate, C.sampleRate); const d = N.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    room(); fx = C.createGain(); fx.gain.value = .95; fx.connect(M); const m = mode; mode = ''; music(m); setInterval(tick, 80);
+    room(); fx = C.createGain(); fx.gain.value = .95; fx.connect(M); { const g = C.createGain(); g.gain.value = .5; C.createMediaElementSource(air).connect(g).connect(M) } const m = mode; mode = ''; music(m); setInterval(tick, 80);
   }
-  if (C.state !== 'running') C.resume();
+  if (C.state !== 'running') C.resume(); air.play().catch(() => { });
 }
 export const hush = h => { if (C) h ? C.suspend() : C.resume() };
 export const isMuted = () => muted;

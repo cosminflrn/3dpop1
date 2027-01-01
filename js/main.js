@@ -76,9 +76,9 @@ function chase(dt, dead, e, ledge, fall) {
   // Round him in one even sweep when he turns about
   if (goal !== K.a1) { K.a0 = K.a; K.u0 = K.u; K.a1 = goal; K.at = 0; K.T = .56 } if (K.at < K.T) { K.at = min(K.T, K.at + dt); const u = K.at / K.T, d = K.a1 - K.a0, v = K.u0 * K.T, q = u * u * u, was_ = K.a; K.a = K.a0 + v * (u - 6 * q + 8 * q * u - 3 * q * u * u) + d * (10 * q - 15 * q * u + 6 * q * u * u); K.u = (K.a - was_) / dt } else { K.a = K.a1; K.u = 0 }
   const at = K.a, cs = Math.cos(at), sn = sin(at), base = lens();
-  // How far: all of him in the picture. Ground and ceiling bring it close, and it looks a moment ahead of him, so it is through a gap before he is. The closer, the wider it sees
+  // How far: all of him in the picture. Ground and ceiling bring it close, and it looks a moment ahead of him, so it is through a gap before he is
   const hub = ease(K.tall, dead ? .5 : ledge ? 1.3 : 1.48, w(5), dt), full = clamp(1.72 / Math.tan(base * PI / 360), 2.6, 4.4), dx = cs * Math.cos(up), dy = sin(up), now = World.reach(ex, ey + hub, dx, dy, full), lim = max(.7, min(now, World.reach(ex + vx * .16, ey + hub + vy * .16, dx, dy, full))); let far = ease(K.far, lim, w(lim < K.far[0] ? 15 : 4), dt);
-  const a = far * Math.cos(up), r = 1 / Math.hypot(cs / a, sn / min(a, SIDE)), off = ease(K.side, e ? .55 : 0, w(4.5), dt), fov = base + max(0, 74 - base) * clamp((2.5 - Math.hypot(r, far * sin(up))) / 1.3, 0, 1); if (abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix() }
+  const a = far * Math.cos(up), r = 1 / Math.hypot(cs / a, sn / min(a, SIDE)), off = ease(K.side, e ? .55 : 0, w(4.5), dt); if (abs(cam.fov - base) > .01) { cam.fov = base; cam.updateProjectionMatrix() }
   eye.set(ex + cs * r, ey + hub + far * sin(up), Z + sn * r + off); aim.set(ex, ey + hub, Z + off * .6);
   // Under an arch it ducks where the vault comes down to the sides
   const i = tile(eye.x), k = Math.floor(eye.y / S), vault = World.arches.has(i + ':' + k) ? clamp((.95 - abs(eye.x - C(i))) / .55, 0, 1) : 0; if (vault) { const top = k * S + 1.55 + 1.15 * Math.sqrt(max(0, 1 - ((eye.z - Z) / .95) ** 2)); if (eye.y > top) eye.y += (top - eye.y) * vault }

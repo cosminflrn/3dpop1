@@ -25,3 +25,9 @@ His blade glints: parry. Then strike at once, he cannot stop it. Mashing gets yo
 Local: `python -m http.server`
 
 Bodies are built on the MakeHuman base mesh, released as CC0.
+
+## Credits
+All CC0, no credit required, with thanks.
+- Stone: Sandstone Blocks 08, Rob Tuytel, Poly Haven
+- Steps: Fantozzi's Footsteps. Voices: Vocal male strain, hurt, pain, jump; Grunts, male death and pain. Swords: StarNinjas, 20 Sword Sound Effects. Swishes: qubodup. Stone, metal, chains: 75 CC0 Breaking, Falling, Hit SFX; 80 CC0 RPG SFX; Stone door; Iron door; Stone moved. Falls: Wet towel on floor. Hall: Loopable Dungeon Ambience. All from OpenGameArt
+- Cloth, blows, drawn blades: Kenney, RPG Audio and Impact Sounds
