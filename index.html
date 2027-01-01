@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes">
 <title>3DPOP1</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='%237b8a9c' d='M3 1h10v2H3zM3 13h10v2H3z'/><path fill='%23ff8a14' d='M4 3h8L8 8l4 5H4l4-5z'/></svg>">
-<link rel="stylesheet" href="style.css">
+<style>body{visibility:hidden;background:#04060d}</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 </head><body>
 <canvas id="c"></canvas><div id="flash"></div>
@@ -13,5 +13,13 @@
 <div id="bar" hidden><button id="pause" aria-label="Pause">II</button></div>
 <main id="menu"><h1>3DPOP1</h1><p id="msg">The Vizier rules. The Royal Heir is locked in the tower. You have 60 minutes.</p><dl id="keys"></dl><div id="row"><button id="go" class="load" disabled>Loading</button><button id="again" hidden>Restart level</button><button id="full">Full screen</button><button id="mute" aria-label="Sound">♪</button></div></main>
 <script>addEventListener('error', () => { if (!window.ready) { document.querySelector('#msg').textContent = 'The game could not load. Check the connection and that 3D graphics are on, then reload.'; const b = document.querySelector('#go'); b.disabled = false; b.textContent = 'Reload'; b.onclick = () => location.reload() } }, true)</script>
-<script type="module" src="js/main.js"></script>
+<script type="module">
+// Every file is checked against the server before the game starts, so old and new never mix. List every script and recording here
+const files = ['js/anim.js', 'js/art.js', 'js/audio.js', 'js/bake.js', 'js/body.js', 'js/decor.js', 'js/duel.js', 'js/fight.js', 'js/foley.js', 'js/fx.js', 'js/gait.js', 'js/guard.js', 'js/hero.js', 'js/level.js', 'js/main.js', 'js/move.js', 'js/people.js', 'js/phys.js', 'js/reach.js', 'js/takes.js', 'js/tex.js', 'js/world.js', 'media/hall.mp3', 'media/sounds.mp3', 'media/stone-relief.webp', 'media/stone.webp'];
+const fresh = f => fetch(f, { cache: 'no-cache' }), css = document.createElement('style');
+try { css.textContent = await (await fresh('style.css')).text() } catch { }
+document.head.append(css); document.body.style.visibility = 'visible';
+await Promise.allSettled(files.map(async f => (await fresh(f)).arrayBuffer()));
+import('./js/main.js').catch(() => dispatchEvent(new ErrorEvent('error')))
+</script>
 </body></html>

@@ -23,6 +23,7 @@ Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 - Mouse: Start, Resume or a click on the pause screen take it. Esc, alt-tab or any other way out frees it and stops the game and its sound
 
 ## Files
+- `index.html` checks every file with the server before the start, so a browser never mixes old and new. A new script or recording goes in its list
 - `js/level.js` map, torches, gates, plates, guards, checkpoints
 - `js/tex.js` grows surfaces, `js/bake.js` traces light, `js/art.js` materials, shadow, flame, batches
 - `js/world.js` builds the set, solid tests, traps, gates, exit
