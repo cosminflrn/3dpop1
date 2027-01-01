@@ -15,7 +15,7 @@
 <script>addEventListener('error', () => { if (!window.ready) { document.querySelector('#msg').textContent = 'The game could not load. Check the connection and that 3D graphics are on, then reload.'; const b = document.querySelector('#go'); b.disabled = false; b.textContent = 'Reload'; b.onclick = () => location.reload() } }, true)</script>
 <script type="module">
 // Every file is checked against the server before the game starts, so old and new never mix. List every script and recording here
-const files = ['js/anim.js', 'js/art.js', 'js/audio.js', 'js/bake.js', 'js/body.js', 'js/decor.js', 'js/duel.js', 'js/fight.js', 'js/foley.js', 'js/fx.js', 'js/gait.js', 'js/guard.js', 'js/hero.js', 'js/level.js', 'js/main.js', 'js/move.js', 'js/people.js', 'js/phys.js', 'js/reach.js', 'js/takes.js', 'js/tex.js', 'js/world.js', 'media/sounds.mp3', 'media/stone-relief.webp', 'media/stone.webp'];
+const files = ['js/anim.js', 'js/art.js', 'js/audio.js', 'js/bake.js', 'js/body.js', 'js/decor.js', 'js/duel.js', 'js/fight.js', 'js/foley.js', 'js/fx.js', 'js/gait.js', 'js/guard.js', 'js/hero.js', 'js/level.js', 'js/main.js', 'js/move.js', 'js/people.js', 'js/phys.js', 'js/props.js', 'js/reach.js', 'js/takes.js', 'js/tex.js', 'js/world.js', 'media/prop-barrel.webp', 'media/prop-bucket.webp', 'media/prop-chest.webp', 'media/prop-crate.webp', 'media/prop-ewer.webp', 'media/prop-jar.webp', 'media/prop-vase.webp', 'media/props.bin', 'media/sounds.mp3', 'media/stone-relief.webp', 'media/stone.webp'];
 const fresh = f => fetch(f, { cache: 'no-cache' }), css = document.createElement('style');
 try { css.textContent = await (await fresh('style.css')).text() } catch { }
 document.head.append(css); document.body.style.visibility = 'visible';

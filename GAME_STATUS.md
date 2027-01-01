@@ -22,12 +22,16 @@ Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 - Full screen: F or the button, remembered. There Esc is the game's own: it pauses and resumes at once, holding it leaves full screen. In a window a browser gives the mouse back only after a click, so Esc asks for it and otherwise the game waits, paused, for a click anywhere
 - Mouse: Start, Resume or a click on the pause screen take it. Esc, alt-tab or any other way out frees it and stops the game and its sound
 
+- Three kinds of place, `kind` in `js/world.js`: palace halls with tiles to the hip, marble half columns, carpets, brass and chests; plain sandstone passages with crates and jars; bare wet cells with chains, barrels and buckets, no tiles and no banners. Posts stand where one meets another
+- Torches are forged iron baskets with coals. Chest, crate, vases, jar, bucket and barrel are scans
+- His head, hair and run, leap and climb are approved: leave them
+
 ## Files
 - `index.html` checks every file with the server before the start, so a browser never mixes old and new. A new script or recording goes in its list
 - `js/level.js` map, torches, gates, plates, guards, checkpoints
 - `js/tex.js` grows surfaces, `js/bake.js` traces light, `js/art.js` materials, shadow, flame, batches
 - `js/world.js` builds the set, solid tests, traps, gates, exit
-- `js/decor.js` arches, windows, cloth, props
+- `js/decor.js` arches, columns, windows, cloth, where things stand, `js/props.js` the scanned things
 - `js/hero.js`, `js/guard.js` body data: joints, mesh, skins. `js/body.js` unpacks them
 - `js/people.js` skeleton, feet, hands, blades, ribbons. `js/reach.js` two-bone reach
 - `js/gait.js` walk, jog, run, creep, back up

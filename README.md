@@ -30,6 +30,7 @@ Bodies are built on the MakeHuman base mesh, released as CC0.
 ## Credits
 All CC0, no credit required, with thanks.
 - Stone: Sandstone Blocks 08, Rob Tuytel, Poly Haven
+- Chest, crate, vase, ewer, jar, bucket, barrel: Poly Haven
 - Steps, cloth, blows, plates: Kenney, RPG Audio and Impact Sounds
 - Voice: Vocal male strain, hurt, pain, jump. Swords: StarNinjas, 20 Sword Sound Effects. Stone, chains, falling metal: 75 CC0 Breaking, Falling, Hit SFX; 80 CC0 RPG SFX. Falls: Wet towel on floor. All from OpenGameArt
 - Blade through the air: SFX Kit by Wyzowl

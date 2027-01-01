@@ -1,5 +1,6 @@
 import * as T from 'three';
-import { SHEETS, grow, fetchPhotos } from './tex.js';
+import { SHEETS, grow, fetchPhotos, fetchScans } from './tex.js';
+import { NAMES } from './props.js';
 import { light } from './bake.js';
 // How things look. The set reads its baked light; people and loose things take baked light around them plus the lamps nearest to them
 export const W = 2, S = 3.375, D = 2.75, Z = 1.375, LIP = .19, time = { value: 0 }, flick = { value: 1 };
@@ -13,7 +14,7 @@ float grain(){ return fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.067110
 float veil(vec3 p, float bias){ vec4 q = SM * vec4(p, 1.); if (q.w < .1) return 1.; vec3 s = q.xyz / q.w * .5 + .5; if (s.x < .0 || s.y < .0 || s.x > 1. || s.y > 1. || s.z > 1.) return 1.; float z = q.w - bias, r = 0., a = grain() * 6.283; for (int i = 0; i < 5; i++){ vec2 o = vec2(cos(a), sin(a)) * (float(i) + .5) * .0011; a += 2.4; float d = texture2D(SD, s.xy + o).r; d = 2. * .25 * 9. / (9. + .25 - (d * 2. - 1.) * 8.75); r += step(z, d); } return r * .2; }
 vec3 film(vec3 x){ x *= 1.12; return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
 // No stone is ever lost in black: where no lamp reaches a little cold light remains
-vec3 dim(vec3 i){ return i + vec3(.055, .066, .092) / (1. + 30. * dot(i, vec3(.333))); }
+vec3 dim(vec3 i){ return i + vec3(.095, .112, .150) / (1. + 26. * dot(i, vec3(.333))); }
 vec3 haze(vec3 c, float d){ return mix(vec3(.0050, .0068, .0115), c, exp(-max(0., d - 3.) * .052)); }
 float ggx(vec3 n, vec3 h, float r){ float a = r * r; a *= a; float d = max(0., dot(n, h)); d = d * d * (a - 1.) + 1.; return a / (d * d * 3.1416 + 1e-5); }
 vec3 lampat(vec3 v, vec4 l, vec3 c){ float d = length(v), f = max(0., 1. - pow(d / 13., 4.)); return c * (l.w * f * f / (d * d + .5)); }
@@ -40,7 +41,7 @@ const OPT = k => ({ side: /flag|moss|bone/.test(k) ? 2 : 0 }), KEY = { stepT: 'p
 // M: the set, by corner. Q: big flat faces. P: loose pieces
 const store = mode => new Proxy({}, { get: (t, k) => t[k] ||= k === 'dark' ? new T.MeshBasicMaterial({ color: 0 }) : surface(KEY[k] || k, mode, OPT(k)) }); export const M = store('v'), Q = store('q'), P = store('p'), door = clip => surface('leaf', 'q', { clip });
 // Grow the surfaces, a few at a time so nothing hangs
-export async function paint(R, k, tell) { await fetchPhotos(); const names = [...new Set(made.map(m => m.key))]; let n = 0; for (const q of names) { const t = grown[q] = grow(R, q, k); for (const m of made) if (m.key === q) { m.uniforms.map.value = t.c; m.uniforms.rel.value = t.n } tell(++n / names.length); await new Promise(r => setTimeout(r)) } }
+export async function paint(R, k, tell) { await Promise.all([fetchPhotos(), fetchScans(NAMES)]); const names = [...new Set(made.map(m => m.key))]; let n = 0; for (const q of names) { const t = grown[q] = grow(R, q, k); for (const m of made) if (m.key === q) { m.uniforms.map.value = t.c; m.uniforms.rel.value = t.n } tell(++n / names.length); await new Promise(r => setTimeout(r)) } }
 // Bare metal, glass, bone: one colour, lit by the air and by the lamps of whoever carries it. who: 0 him, 1 2 the guards, -1 nobody
 const flats = new Map(); export const flat = (c, k = .7, o = {}) => { const who = o.who ?? -1, id = [c, k, o.clip, o.shine, o.side, who, o.fade].join(); if (flats.has(id)) return flats.get(id); const metal = o.metal ?? (o.shine >= 1 && !o.glass ? 1 : 0), rough = o.rough ?? (o.shine >= 2 ? .20 : o.shine >= 1 ? .33 : .7); const m = new T.ShaderMaterial({ uniforms: { ...uni(), ...(who >= 0 ? lamps[who] : {}), c: { value: new T.Color(c) } }, clipping: !!o.clip, clippingPlanes: o.clip ? [new T.Plane(new T.Vector3(0, -1, 0), o.clip)] : null, side: o.side ?? T.FrontSide,
   vertexShader: `#include <clipping_planes_pars_vertex>\nuniform sampler2D LM; uniform vec4 LR; uniform vec2 LG; varying vec3 n, wp, vi; ${AIR}\nvoid main(){ n = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.); wp = w.xyz; vi = air(wp, n, ${who >= 0 ? '0.' : '1.'}); vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;\n#include <clipping_planes_vertex>\n}`,
