@@ -63,11 +63,13 @@ export function mover(g) {
     if (used('jump')) return jump(w);
     // Shift walks slowly and stops at the brink, however long it is held. Pressed again a foot feels for the floor; once more and he steps off
     const go_ = use && w.m && !H.low ? sign(w.x) : 0, anew = go_ && go_ !== H.pushed; H.pushed = go_; if (go_ && brink(p.x, p.y, go_) < .20 && hypot(H.vx, H.vz) < 1.6) { H.vx = H.vz = H.v = 0; if (!anew) return void (H.mode !== 'stand' && mode('stand')); const d = go_, q = H.dare, i = tile(p.x); H.rev = w.back; H.dir = [d, 0]; H.aim = H.f * PI / 2; if (!q || q.i !== i || q.d !== d || q.y !== p.y) { H.dare = { i, d, y: p.y, x: p.x }; H.odd = Math.random() < .5; H.told = false; return mode('probe', 1.0) } H.dare = null; H.reach = brink(p.x, p.y, d) + .34; return mode('off', .36) }
+    // A press of W or S at the brink is meant: he steps off
+    const way_ = w.m && !use && !H.low ? sign(w.x) : 0; if (way_ && way_ !== H.led && brink(p.x, p.y, way_) < .34 && hypot(H.vx, H.vz) < 1.6) { H.led = way_; H.rev = w.back; H.dir = [way_, 0]; H.aim = H.f * PI / 2; H.vx = H.vz = 0; H.reach = brink(p.x, p.y, way_) + .34; return mode('off', w.back ? .36 : .30) } H.led = way_;
     // Speed chases the stick: quick away from rest, heavier to stop, heaviest to reverse. Sideways slower, backwards slowest
     const g0 = w.m ? abs(wrap(atan2(w.x, w.z) - w.yaw)) : 0, top = g0 < 1.15 ? RUN : BACK, ahead = w.m ? wall(sign(w.x)) : 9, cap = min(top, H.low ? CRAWL : use ? top === BACK ? .95 : WALK : 9, max(.7, (ahead - .42) * 4.6)) * w.m, tx = w.x * cap, tz = w.z * cap, s = hypot(H.vx, H.vz), rev = H.vx * tx + H.vz * tz < -.1, a = (rev ? 16 : cap > s ? 14 : ahead < 1.6 ? 40 : 10) * dt, qx = tx - H.vx, qz = tz - H.vz, q = hypot(qx, qz), k = q > a ? a / q : 1; H.vx += qx * k; H.vz += qz * k;
     if (s > 3.6 && (rev || !w.m) && !H.skid) { H.skid = s; if (rev) { g.sfx('step'); g.puff(p.x + sign(H.vx) * .3, p.y, p.z) } } if (H.skid && (w.m && !rev || s < 1)) H.skid = 0;
-    // The brink holds him for a moment, forwards or backwards; keep pressing and he goes over. Crouched or careful he never slips
-    const d = sign(H.vx), near = d && floor(p.x, p.y) ? brink(p.x, p.y, d) : 9, soft_ = use || H.low || !w.m; H.lean = near < .3 && w.m && !soft_ ? (H.lean || 0) + dt : 0; const care = soft_ || near < .6 && s < 2.6 && H.lean < .22;
+    // Crouched or careful he never slips
+    const d = sign(H.vx), near = d && floor(p.x, p.y) ? brink(p.x, p.y, d) : 9, soft_ = use || H.low || !w.m; const care = soft_;
     const x0 = p.x, stop = slide(p, H.vx * dt, H.vz * dt, care); if (stop) { if (s > .6) { g.sfx('bump', .5); H.skid = 0 } H.vx = (p.x - x0) / dt } H.v = hypot(H.vx, H.vz); if (w.m) { face(H.f * PI / 2, 13, dt); H.go = H.v > .1 ? wrap(atan2(H.vx, H.vz) - H.yaw) : 0 } H.brink = near < .3 && !H.v;
     if (foe && !H.sword && abs(foe.x - p.x) < .9) { p.x = foe.x - sign(foe.x - p.x) * .9; H.vx = 0 }
     if (H.v > 2 && spiky(tile(p.x), p.y) && abs(p.x - C(tile(p.x))) < .75) { pin(tile(p.x)); return g.die('pierced') }
@@ -96,7 +98,7 @@ export function mover(g) {
     if (!floor(C(l.n), l.y)) return drop(); if (H.t < .06) return; if (low || into < -.4 && H.t > .2 && !I.use) return drop(); if (up && !shut) { H.k = 1e-4; tap.jump = 0; mode('climb', CLIMB); g.sfx('grab'); return } if (I.use) H.wait = 0; else if (H.t > (H.wait || 0)) drop()
   }
   const api = {
-    put(i, y, f, drop) { p.x = C(i); p.y = y + drop; p.z = Z; Object.assign(H, { f, yaw: f * PI / 2, st: drop ? 'air' : 'run', armed: false, vx: 0, vz: 0, v: 0, vy: 0, skid: 0, bump: false, top: p.y, nograb: 9, late: 0, dur: 0, go: 0, low: false, k: 0, l: null, spin: 0, thud: 0, lean: 0, gone: false, held: 0, dare: null, pushed: 0, rev: false, stun: 0 }); mode(drop ? 'fall' : 'stand'); g.fight.enter() },
+    put(i, y, f, drop) { p.x = C(i); p.y = y + drop; p.z = Z; Object.assign(H, { f, yaw: f * PI / 2, st: drop ? 'air' : 'run', armed: false, vx: 0, vz: 0, v: 0, vy: 0, skid: 0, bump: false, top: p.y, nograb: 9, late: 0, dur: 0, go: 0, low: false, k: 0, l: null, spin: 0, thud: 0, led: 0, gone: false, held: 0, dare: null, pushed: 0, rev: false, stun: 0 }); mode(drop ? 'fall' : 'stand'); g.fight.enter() },
     step(dt) { H.t += dt; H.v = 0; H.thud = max(0, (H.thud || 0) - dt * 3.2); if (H.st === 'run') walk(dt); else if (H.st === 'air') air(dt); else if (H.st !== 'dead') grip(dt); wasUse = I.use; if (H.st !== 'run' || H.mode === 'duel') H.skid = 0 },
     stand, mode, near: () => H.st === 'run' && (exit.o > .5 && abs(p.x - exit.x) < 1.25 && abs(p.y - exit.y) < .3 ? 'exit' : g.item() && H.mode !== 'take' && H.mode !== 'duel' ? 'item' : '')
   };
