@@ -26,7 +26,7 @@ export function duel(g) {
   // His edge arrives
   function land(e) {
     const at = spot(e), f = sign(e.x - p.x) || 1; if (e.st === 'block' && !H.act.sure) { e.t = 0; e.jar = .26; e.sting = 0; e.sure = random() < .85; e.kx = f * 1.2; H.kx = -f * 1.6; H.act = null; H.jar = .26; H.lock = .62; e.hold = .2; sfx('clash'); fx.spark(...at, 14); g.slow(.04, .05); return }
-    e.hp--; e.sting = (e.sting || 0) + 1; sfx('hit'); fx.blood(e.x - f * .15, e.y + 1.25, e.z, f); g.slow(e.hp <= 0 ? .5 : .06, e.hp <= 0 ? .25 : .06); g.shake(.08); e.flash = 1; if (e.hp <= 0) return g.kill(e, f); e.kx = f * 3; e.st = 'hurt'; e.t = 0 }
+    e.hp--; e.sting = (e.sting || 0) + 1; sfx('hit'); fx.blood(e.x - f * .15, e.y + 1.25, e.z, f); g.slow(e.hp <= 0 ? .5 : .06, e.hp <= 0 ? .25 : .06); e.flash = 1; if (e.hp <= 0) return g.kill(e, f); e.kx = f * 3; e.st = 'hurt'; e.t = 0 }
   // A guard walks up, takes his distance, shows the blow, commits, and is open afterwards
   function guard(e, dt) {
     const dx = p.x - e.x, d = abs(dx), s = sign(dx) || 1, x0 = e.x, z0 = e.z; e.t += dt; e.v = e.vx = 0; e.jar -= dt; e.open = (e.open || 0) - dt; drift(e, e, dt);
