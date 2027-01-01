@@ -1,15 +1,8 @@
 import { pose, span } from './gait.js';
-// How people move. Steps come from gait.js, moves from fight.js. Two poses of the dead are kept here as keys
-// name: [keys a second, loops, keys]
-const DATA = {
-  flat: [12, 0, "N{QnN{L7N{N{B~NxNxMWNvN{NqN{N{N$O^[kKuN{N{N&N:A]LRN{N{AZO=OGP.N{N{NqN{N{=VNRN[arN{N{NqN{N{"],
-  spiked: [12, 0, "N{Z}N{O?N{N{OjMiO&Y9MaO^WTN{N{HkO8OtHkN{N{<gM]N)J$N{N{P]NwOQc6N{N{I3N{N{?hNWNVTRN{N{XcN{N{"]
-};
-const { sin, cos, PI, min, max, floor } = Math, ease = k => (k = max(0, min(1, k)), k * k * (3 - 2 * k)), DIM = 59, code = c => c - (c > 92 ? 36 : 35);
+// How people move. Steps come from gait.js, moves from fight.js.
+const { sin, cos, PI, min, max, floor } = Math, ease = k => (k = max(0, min(1, k)), k * k * (3 - 2 * k)), DIM = 59;
 // A pose: hip x y z, then fourteen turns, one a bone, parent first
 export const BONES = ['hip', 'tor', 'ch', 'hd', 'la', 'lf', 'ra', 'rf', 'lt', 'ls', 'lo', 'rt', 'rs', 'ro'], CLIP = {};
-for (const k in DATA) { const [fps, loop, s] = DATA[k], n = s.length / 90, v = (f, i) => (code(s.charCodeAt(f * 90 + i * 2)) * 91 + code(s.charCodeAt(f * 90 + i * 2 + 1))) / 2000 - 2, keys = [];
-  for (let f = 0; f < n; f++) { const a = new Float32Array(DIM); for (let i = 0; i < 3; i++) a[i] = v(f, i); for (let b = 0; b < 14; b++) { const o = 3 + b * 4, [x, y, z] = [v(f, 3 + b * 3), v(f, 4 + b * 3), v(f, 5 + b * 3)]; let w = Math.sqrt(max(0, 1 - x * x - y * y - z * z)), g = 1; const p = keys[f - 1]; if (p && p[o] * x + p[o + 1] * y + p[o + 2] * z + p[o + 3] * w < 0) g = -1; a.set([x * g, y * g, z * g, w * g], o) } keys.push(a) } CLIP[k] = { fps, loop, n, keys, len: (loop ? n : n - 1) / fps } }
 const unit = a => { for (let o = 3; o < DIM; o += 4) { const l = Math.hypot(a[o], a[o + 1], a[o + 2], a[o + 3]) || 1; for (let i = 0; i < 4; i++) a[o + i] /= l } return a };
 // Smooth curve through the keys. t in seconds
 export function sample(name, t, a = new Float32Array(DIM)) { const c = CLIP[name], x = c.loop ? ((t * c.fps) % c.n + c.n) % c.n : max(0, min(c.n - 1, t * c.fps)), i = floor(x), u = x - i, u2 = u * u, u3 = u2 * u, W = [(-u3 + 2 * u2 - u) / 2, (3 * u3 - 5 * u2 + 2) / 2, (-3 * u3 + 4 * u2 + u) / 2, (u3 - u2) / 2], at = k => c.keys[c.loop ? (k % c.n + c.n) % c.n : max(0, min(c.n - 1, k))], K = [at(i - 1), at(i), at(i + 1), at(i + 2)], r = K[1]; a.fill(0);
@@ -29,7 +22,7 @@ const A = { s: 'stand', t: 0, m: '', p: 0, odd: false }, TAIL = new Set(['soft',
 const ODD = new Set(['brake', 'stop', 'leap', 'settle']), lead = A => A.s === 'gait' ? A.p > .25 && A.p < .75 : A.odd;
 export function frameOf(H, dt) {
   const m = H.st === 'dead' ? 'dead' : H.mode, T = H.t, fresh = m !== A.m, _ = A.top = '', on = (s, t = T) => { if (s !== A.s && ODD.has(s)) A.odd = lead(A); else if (!ODD.has(s) && s !== 'gait') A.odd = false; A.s = s; A.t = t }, run = s => { if (A.s === s) A.t += dt; else on(s, 0) }; A.m = m;
-  if (m === 'dead') H.how === 'pierced' ? on('spiked') : on('flat');
+  if (m === 'dead') on(H.how);
   else if (m === 'gather') on('gather', CLIP.gather.len * T / H.dur);
   else if (H.skid && (m === 'go' || m === 'stand')) { if (A.s === 'brake') A.t = Math.min(A.t + dt, .40); else on('brake', 0) }
   else if (m === 'stand') { if (H.low) run('crouch'); else if (A.s === 'fly') on('bow', 0); else if (A.s === 'up' || A.s === 'fall') on('soft', 0); else if (A.s === 'leap') on('settle', .04); else if (fresh && A.s === 'gait' && A.v > 2.2) on('stop', .1); else if (TAIL.has(A.s)) { A.t += dt; if (A.t > CLIP[A.s].len) on('stand', 0) } else run(H.wary ? 'wary' : 'stand') }
