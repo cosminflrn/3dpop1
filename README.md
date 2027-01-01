@@ -1,4 +1,4 @@
-# 3DPoP1
+# 3DPOP1
 A 1989-style dungeon platformer rebuilt in 3D for the browser. The Royal Heir is locked in the tower. You have 60 minutes.
 
 **Play:** https://cosminflrn.github.io/3dpop1/

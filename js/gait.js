@@ -6,11 +6,11 @@ const V = [.3, 1.5, 3, 5.2], K = {
   len: [.62, 1.40, 2.16, 3.34], // ground covered by two steps
   duty: [.64, .57, .36, .235], // share of it a foot stays down
   fore: [.17, .42, .35, .335], // where the ball of the foot lands, ahead of the hip
-  hip: [.900, .888, .862, .862], bob: [-.006, -.016, .030, .032], sway: [.022, .022, .012, .008], wide: [.085, .084, .070, .060],
+  hip: [.900, .888, .862, .862], bob: [-.006, -.016, .030, .032], sway: [.016, .016, .008, .005], wide: [.088, .088, .084, .078],
   toe: [8, 21, 5, 4], flat: [.16, .15, .12, .12], heel: [.68, .56, .42, .36], push: [34, 52, 52, 58], // toes up at landing, sole down, heel up, how far
   t1: [4, 5, 7, 14], t2: [14, 27, 38, 54], k1: [38, 60, 82, 106], k2: [22, 27, 48, 72], a1: [-2, -2, -8, -12], a2: [2, 3, 2, 2], // free leg: thigh, knee, ankle at a third and at two thirds
-  turn: [2, 5, 5, 7], list: [1.5, 4, 4, 4.5], tip: [1, 2, 5, 8], lean: [1, 3, 8, 13], twist: [2, 7, 10, 14], look: [0, 0, 0, 0], // pelvis round, down and forward; back forward, ribs round
-  arm: [8, 22, 30, 43], rest: [2, 0, -11, -17], bend: [12, 20, 78, 92], pump: [3, 9, 9, 13], out: [13, 15, 17, 19], into: [0, -2, 2, 6] };
+  turn: [2, 4, 4, 5], list: [1, 2, 1.8, 1.8], tip: [1, 2, 5, 8], lean: [1, 3, 8, 13], twist: [2, 5, 6.5, 8], look: [0, 0, 0, 0], // pelvis round, down and forward; back forward, ribs round
+  arm: [8, 20, 28, 38], rest: [2, 0, -9, -13], bend: [12, 20, 74, 88], pump: [3, 8, 8, 11], out: [12, 12, 11, 11], into: [0, 0, 5, 10] };
 // Crouched and quiet, knees deep, toes feeling ahead
 const LOW = { len: [.56, 1.14], duty: [.70, .62], fore: [.24, .37], hip: [.690, .700], bob: [-.004, -.010], sway: [.022, .024], wide: [.105, .100], toe: [4, 10], flat: [.16, .16], heel: [.66, .58], push: [30, 42], t1: [34, 32], t2: [46, 54], k1: [84, 92], k2: [62, 62], a1: [-4, -6], a2: [6, 6], turn: [3, 6], list: [2, 3], tip: [12, 13], lean: [34, 37], twist: [3, 6], look: [0, 0], arm: [6, 13], rest: [20, 20], bend: [48, 54], pump: [3, 6], out: [15, 15], into: [8, 8] };
 // Backing up is a walk run the other way: toes feel for the floor, hips and shoulders roll, knees give, an eye over the shoulder
@@ -29,11 +29,13 @@ const leg = (s, m, P, B, p) => { if (s < P.duty) return planted(s, m, P, B); con
   const mids = [[P.t1, P.t2], [P.k1, P.k2], [P.a1, P.a2]], out = [0, 1, 2].map(j => { const X = [a[j], mids[j][0] * R, mids[j][1] * R, b[j]], S = i => (X[i + 1] - X[i]) / (U[i + 1] - U[i]), lim = (q, s) => max(-abs3(s), min(abs3(s), q)), M = [lim((a[j] - a0[j]) / e * w, S(0)), 0, 0, lim((b1[j] - b[j]) / e * w, S(2))]; for (const i of [1, 2]) { const h0 = U[i] - U[i - 1], h1 = U[i + 1] - U[i]; M[i] = (S(i - 1) * h1 + S(i) * h0) / (h0 + h1) } let i = 0; while (i < 2 && u > U[i + 1]) i++; const h = U[i + 1] - U[i], x = (u - U[i]) / h, x2 = x * x, x3 = x2 * x; return X[i] * (2 * x3 - 3 * x2 + 1) + X[i + 1] * (3 * x2 - 2 * x3) + h * (M[i] * (x3 - 2 * x2 + x) + M[i + 1] * (x3 - x2)) });
   out[1] = max(.03, out[1]); return [...out, a[3] + (b[3] - a[3]) * ease(u) + m * .02 * sin(PI * u)] }, abs3 = s => 3 * Math.abs(s);
 // easy: the speed the arms feel, a little behind. free: room for them, 0 to 1; near a wall they quieten down by his sides. p: 0 to 1, the right foot lands at 0, the left at a half. on: which foot is down
-export function pose(p, v, set = 'go', free = 1, easy = v) {
-  if (set === 'back') p = 1 - p; p = (p % 1 + 1) % 1; const P = look(set, v), A = look(set, easy), B = body(p, P), o = new Float32Array(59), put = (i, q) => o.set(q, 3 + i * 4), c = B.c, ribs = mul(ry(-P.twist * R * cos(TAU * (p - .02)) + P.look * .3 * R), mul(rx(P.lean * R), rz(P.list * .35 * R * sin(TAU * (p + .10))))), waist = mul(ry(P.turn * .1 * R * c), rx((P.tip + P.lean) / 2 * R));
+export function pose(p, v, set = 'go', free = 1, easy = v, age = 0) {
+  if (set === 'back') p = 1 - p; p = (p % 1 + 1) % 1; const P = look(set, v), A = look(set, easy), B = body(p, P), o = new Float32Array(59), put = (i, q) => o.set(q, 3 + i * 4), c = B.c, ribs = mul(ry(-P.twist * R * cos(TAU * (p - .02)) + P.look * .3 * R), mul(rx((P.lean + 1.1 * sin(age * 1.3) + .7 * sin(age * 2.9)) * R), rz(P.list * .35 * R * sin(TAU * (p + .10))))), waist = mul(ry(P.turn * .1 * R * c), rx((P.tip + P.lean) / 2 * R));
   o[0] = B.h[0] / .6; o[1] = B.h[1]; o[2] = B.h[2]; put(0, B.q); put(1, mul(inv(B.q), waist)); put(2, mul(inv(waist), ribs)); put(3, mul(inv(ribs), mul(ry(P.twist * -.08 * R * c + P.look * R), rx(P.lean * (set === 'low' ? -.25 : .22) * R))));
   for (const [m, s, a, t] of [[1, (p + .5) % 1, 4, 8], [-1, p, 6, 11]]) {
     const [th, kn, an, b] = leg(s, m, P, B, p), up = mul(rz(b), rx(-th)); put(t, mul(inv(B.q), up)); put(t + 1, rx(kn)); put(t + 2, mul(inv(mul(up, rx(kn))), mul(ry(m * .09), rx(an - th + kn))));
+    // No two strides quite alike
+    const odd = 1 + .07 * sin(age * 1.7 + m) + .05 * sin(age * 4.1 + m * 2.3);
     // The arm goes with the other leg: furthest back just after its own foot lands
-    const w = -cos(TAU * (s - .04)), calm = min(A.bend, 20), fw = (A.rest * free + A.arm * w * (.12 + .88 * free)) * R, el = (calm + (A.bend - calm) * free + A.pump * free * -cos(TAU * (s - .09))) * R; put(a, mul(rz(m * A.out * R), mul(rx(-fw - P.lean * .5 * R), ry(-m * A.into * R)))); put(a + 1, rx(-el)) }
+    const w = -cos(TAU * (s - .04)), calm = min(A.bend, 20), fw = (A.rest * free + A.arm * odd * w * (.12 + .88 * free)) * R, el = (calm + (A.bend - calm) * free + A.pump * free * -cos(TAU * (s - .09))) * R; put(a, mul(rz(m * A.out * R), mul(rx(-fw - P.lean * .5 * R), ry(-m * A.into * R)))); put(a + 1, rx(-el)) }
   o.on = { r: p < P.duty, l: (p + .5) % 1 < P.duty }; return o }

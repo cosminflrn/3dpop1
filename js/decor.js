@@ -27,7 +27,7 @@ export function decorate(b, root, w) { // w: at, rock, foot, Y, L, N, lights, to
     // Floor
     const k = r(14), dx = (r(15) - .5) * 1.1, X = x + (c === 'P' ? (r(15) > .5 ? .74 : -.74) : dx);
     if (w.hall(i, s)) { b.quad('rug', [x - 1, y + .012, D / 2 + .58], [x + 1, y + .012, D / 2 + .58], [x + 1, y + .012, D / 2 - .58], [x - 1, y + .012, D / 2 - .58], [i / 2, 0, i / 2 + .5, 1]); }
-    if (w.brazier(i, s)) { hearth(x, y, zz); continue } if (c === 'P') { if (k > .6) put('clay', POT, X, y, zz, r(16) * 6, .5, 0, 0, .9 + r(17) * .4); continue }
+    if (w.brazier(i, s) || (c === 'P' ? k > .6 : k > .48)) w.full.add(i + ':' + s + ':' + (side ? 0 : 1)); if (w.brazier(i, s)) { hearth(x, y, zz); continue } if (c === 'P') { if (k > .6) put('clay', POT, X, y, zz, r(16) * 6, .5, 0, 0, .9 + r(17) * .4); continue }
     if (k > .86) { put('clay', URN, X, y, zz, r(16) * 6, .5); put('clay', POT, X + .36, y, zz + (side ? -.04 : .04), 1, .5, 0, 0, .8); if (r(17) > .5) put('clay', POT, X - .36, y + .12, zz, 0, .5, 0, PI / 2 - .1, .8) }
     else if (k > .74) { const a = .46 + r(16) * .1; for (const [u, v, q, t] of [[0, 0, a, 0], ...r(17) > .45 ? [[.05, a, a * .78, .3]] : []]) { put('wood', box(q, q, q), X + u, y + v + q / 2, zz, r(18) * .3 + t); for (const e of [-1, 1]) put('iron', box(q + .02, .035, q + .02), X + u, y + v + q / 2 + e * q * .36, zz, r(18) * .3 + t) } }
     else if (k > .62) for (let j = 0; j < 7; j++) { const q = .07 + rnd(i, j, 3) * .13; put('pier', new T.DodecahedronGeometry(q), X + (rnd(i, j, 4) - .5) * .8, y + q * .5, zz + (rnd(i, j, 5) - .5) * .24, j, 1) }
