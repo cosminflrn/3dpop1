@@ -1,5 +1,5 @@
 # Status
-**3DPoP1, sixteenth build, 1989 feel. Level 1 only.**
+**3DPoP1, seventeenth build, 1989 feel. Level 1 only.**
 
 Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 
@@ -11,7 +11,7 @@ Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 - Movement: one line, forward and back. W 5.2 m/s, S 1.7, Q about turn. He gathers speed, skids to a stop, slows before walls. W or S over an edge drops him. With Shift he steps to the edge; the first time a foot goes out and comes back, the second time he falls. Falling forwards, Shift held catches the far ledge; falling backwards, press Shift again to catch his own. Standing leap: long wind-up, low and flat, deep landing; W and Space in either order. Running leap is instant. Running at a wall or under a lip, one leap takes the ledge. A leap stretches to clear up to 2 empty tiles and never ends in a wall. A single jump neither climbs nor holds: keep W pressed to climb, hold Shift to hang, C or S lets go. Shut gates stop a climb, and never close on him
 - Fights: as in 1989. Side on, measured fencing steps, one lunge, parry, answer. Every hit is one life. A guard hit once parries the next blow and strikes back; a strike right after a parry always lands. Guards have 3 and 4 lives
 - Falls: one storey safe, two cost a life, three kill. Hanging first makes two storeys free, so the first drop costs nothing
-- Loose tiles rattle, tip, fall and shatter into pieces. Spikes, five timed gates, plates, exit leaf and an endless stair
+- Loose tiles rattle, tip, fall and shatter into pieces. Spikes, five timed gates that slide up into a stone lintel, plates, exit leaf and an endless stair
 - Death: limp bodies with real joints, pinned on spikes, dropped swords
 - Steps: walk, jog, run, creep and backing up are one gait worked out for any speed. Heel, sole and toes roll over the ground, the free leg folds and reaches, arms and ribs answer the legs, steps sound when a foot lands. Near a wall the arms swing less, so they never hit it. Guards use it too
 - Moves: wind-up, flight, landing, skid, about turn, foot over the edge, fall, jump up, hang, climb and drinking are posed by hand after the 1989 game. Skids and running leaps start from whichever foot is landing. Hands lie on top of a ledge; hands, knees, feet and head stay out of walls and floors. Unarmed, he raises his hands when a guard comes. Same result at any refresh rate
