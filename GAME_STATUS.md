@@ -18,7 +18,9 @@ Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 - Music: lute, flute, drum and low strings in title, much lower in play, a slow track in fights. Made in code
 - Sounds: recordings in `media/sounds.mp3`, listed in `js/takes.js`: steps on stone, cloth, blows, falls, blades, stone, iron, and voices for effort, pain and death, his and the guards'. They answer in the same hall as the music. A quiet recorded hall runs under everything. Potion, spikes and a few more are still made in code
 - Checkpoints, 60-minute clock, saved progress, each potion counts once, title, pause, retry, prompts
-- Mouse: Start, Resume or Esc again take it. Esc, alt-tab or any other way out frees it and stops the game and its sound
+- Lives: his red, lower left; the guard's violet, lower right. On touch both are at the top
+- Full screen: F or the button, remembered. There Esc is the game's own: it pauses and resumes at once, holding it leaves full screen. In a window a browser gives the mouse back only after a click, so Esc asks for it and otherwise the game waits, paused, for a click anywhere
+- Mouse: Start, Resume or a click on the pause screen take it. Esc, alt-tab or any other way out frees it and stops the game and its sound
 
 ## Files
 - `js/level.js` map, torches, gates, plates, guards, checkpoints

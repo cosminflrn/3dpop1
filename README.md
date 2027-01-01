@@ -7,6 +7,7 @@ A 1989-style dungeon platformer rebuilt in 3D for the browser. The Royal Heir is
 |---|---|---|
 | Run, back up | W, S | Stick up, down |
 | About turn | Q | Turn |
+| Full screen | F, or the button | Button |
 | Look up, down | Mouse | Drag right side |
 | Jump up. Then keep going to climb | Space, hold W | Jump, hold stick up |
 | Leap | W + Space, either first | Stick up + Jump |
