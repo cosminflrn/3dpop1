@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { START, TITLE, DROP, GUARDS, SAVES } from './level.js';
-import { D, Z, S, LIP, flat, time, shade as cast, depth, balls, flick, paint, cut } from './art.js';
+import { D, Z, S, LIP, flat, time, shade as cast, depth, balls, flick, paint } from './art.js';
 import { Chunk } from './phys.js';
 import * as World from './world.js';
 import { H, mover } from './move.js';
@@ -10,7 +10,7 @@ import { effects } from './fx.js';
 import { MOVE } from './duel.js';
 import * as A from './audio.js';
 const $ = s => document.querySelector(s), { sin, cos, abs, min, max, sign, PI, round, random } = Math, clamp = (v, a, b) => max(a, min(b, v)), wrap = a => Math.atan2(sin(a), cos(a)), { C, tile, Y } = World, sfx = A.sfx, touch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
-const R = new T.WebGLRenderer({ canvas: $('#c'), antialias: true, powerPreference: 'high-performance' }), scene = new T.Scene(), cam = new T.PerspectiveCamera(60, 1, .02, 60); R.localClippingEnabled = true; scene.background = new T.Color(.0004, .0006, .0011);
+const R = new T.WebGLRenderer({ canvas: $('#c'), antialias: true, powerPreference: 'high-performance' }), scene = new T.Scene(), cam = new T.PerspectiveCamera(60, 1, .04, 160); R.localClippingEnabled = true; scene.background = new T.Color(.0004, .0006, .0011);
 const I = { y: 0, use: false, low: false, jump: false, block: false }, tap = {}, keys = {}, press = k => tap[k] = k === 'turn' ? .5 : .16, p = H.p; let state = 'title', left = 3600, save = START, saved = { sword: false, max: 3 }, lives = 3, clock = 0, pt = .12, slowT = 0, slowK = 1, ey = 0, ex = 0, ly = 0, snap = true, overT = 0;
 // Status line, as short as it gets: level, minutes left
 let notes = [], noteT = 0; const say = (...a) => { notes = a; noteT = 0; $('#note').textContent = '' }, mins = () => left > 60 ? Math.ceil(left / 60) + ' minutes left' : Math.ceil(left) + ' seconds left', stepNote = dt => { if ((noteT -= dt) > 0) return; const n = notes.shift(); $('#note').textContent = n || ''; noteT = n ? 3 : 0 };
@@ -53,41 +53,36 @@ let was = 'play', since = 0; const pause = () => { if (state !== 'play' && state
 // The browser refuses the mouse for a moment after Esc, so ask again until it gives in
 const lock = (n = 14) => { if (touch || !/play|dead/.test(state) || document.pointerLockElement || !document.hasFocus()) return; const again = () => n > 0 && setTimeout(() => lock(n - 1), 160); try { const q = $('#c').requestPointerLock(); q?.catch ? q.catch(again) : setTimeout(() => document.pointerLockElement || again(), 160) } catch { again() } };
 // Camera: its place follows at once but never with a jerk. Stone is drawn from the front only, so a wall at his back never stops it: the lens looks through from behind
-const eye = new T.Vector3(), aim = new T.Vector3(), want_ = new T.Vector3(), K = { x: [0, 0], y: [0, 0], p: [0, 0], lift: [0, 0], far: [3.5, 0], tilt: [.12, 0], tall: [1.48, 0], lo: [.26, 0], hi: [3, 0], a: PI, a0: PI, a1: PI, u0: 0, u: 0, at: 9, T: .6, lay: [0, 0], side: [0, 0] }; let side = false;
+const eye = new T.Vector3(), aim = new T.Vector3(), want_ = new T.Vector3(), K = { x: [0, 0], y: [0, 0], p: [0, 0], lift: [0, 0], far: [3.5, 0], tilt: [.12, 0], tall: [1.48, 0], a: PI, a0: PI, a1: PI, u0: 0, u: 0, at: 9, T: .6, lay: [0, 0], side: [0, 0] }; let side = false;
 const lens = () => cam.aspect < 1 ? 70 : min(60, Math.atan(1 / cam.aspect) * 360 / PI), frame = () => { const w = innerWidth, h = innerHeight; cam.aspect = w / h; cam.fov = lens(); side ? cam.setViewOffset(w, h, -w * .27, 0, w, h) : cam.clearViewOffset(); cam.updateProjectionMatrix() };
 // The man with the blade he has to reckon with, whether he is armed or not
 const rival = () => { const e = near(); return e && abs(e.x - p.x) < 7 ? e : null };
-const whole = () => { cut.out.value = 0; for (const c of World.caps) c.visible = false };
 // A weight on a spring: never jumps, never overshoots. o: [where, how fast]
 const ease = (o, to, w, dt) => { const d = o[0] - to, e = Math.exp(-w * dt), a = (o[1] + w * d) * dt; o[0] = to + (d + a) * e; o[1] = (o[1] - w * a) * e; return o[0] };
 // The same, hung on something that moves at speed u: no lag while he keeps his pace, soft when his pace breaks
 const hung = (o, to, u, w, dt) => { const d = o[0] - to + u * dt, v = o[1] - u, e = Math.exp(-w * dt), a = (v + w * d) * dt; o[0] = to + (d + a) * e; o[1] = u + (v - w * a) * e; return o[0] };
-const SIDE = 1.06, LOW = -.92, HIGH = 1.45;
-// Is a floor or the stone over an arch between the lens and some part of him?
-const hidden = (x, y, X, Y_) => { for (const h of [.15, .9, 1.65]) for (let q = .04; q < .92; q += .08) { const u = x + (X - x) * q, v = y + (Y_ + h - y) * q, i = tile(u), s = Math.floor(v / S), r = v - s * S; if (World.hit(u, v - .05, .1) && !World.rocky(u, v - .05, .1)) return true; if (r > 2.5 && World.arches.has(i + ':' + s) && abs(u - C(i)) < .36) return true } return false }; let open = 0;
+const SIDE = .80, LOW = -.92, HIGH = 1.25;
 function camera(dt) {
   const E = q => 1 - Math.exp(-q * dt), dead = H.st === 'dead', e = rival(), ledge = H.st === 'hang' || H.st === 'climb' && H.mode !== 'hop' || H.mode === 'down', leave = H.mode === 'leave', title = state === 'title', leap = H.mode === 'leap', fall = H.st === 'air' && !leap;
   const tw = /title|win/.test(state) && cam.aspect > 1.2; if (tw !== side) { side = tw; frame() } if (!(dt > 0)) return;
-  if (title || leave) { whole(); cut.k.value = open = 0; const g = title ? -PI / 2 + .34 + sin(clock * .25) * .16 : 0; if (leave) { ex += (p.x - ex) * E(5); eye.lerp(want_.set(ex, exitY + 1.4, max(.75, min(p.z + 3, D - .3))), snap ? 1 : E(4)); aim.lerp(want_.set(ex, hero.g.position.y + 1.05, p.z), snap ? 1 : E(7)) } else { eye.set(p.x - sin(g) * 3.1, p.y + 2.0, clamp(Z - cos(g) * 3.1, Z - .9, Z + .9)); aim.set(p.x + sin(g) * 1.6, p.y + .95, Z + cos(g) * 1.6) } cam.position.copy(eye); cam.lookAt(aim); snap = title; return }
+  if (title || leave) { const g = title ? -PI / 2 + .34 + sin(clock * .25) * .16 : 0; if (leave) { ex += (p.x - ex) * E(5); eye.lerp(want_.set(ex, exitY + 1.4, max(.75, min(p.z + 3, D - .3))), snap ? 1 : E(4)); aim.lerp(want_.set(ex, hero.g.position.y + 1.05, p.z), snap ? 1 : E(7)) } else { eye.set(p.x - sin(g) * 3.1, p.y + 2.0, clamp(Z - cos(g) * 3.1, Z - .9, Z + .9)); aim.set(p.x + sin(g) * 1.6, p.y + .95, Z + cos(g) * 1.6) } cam.position.copy(eye); cam.lookAt(aim); snap = title; return }
   chase(dt, dead, e, ledge, fall) }
-// Third person: he stays in the middle, the lens goes round one point at his shoulders and always looks at it. The mouse alone carries it, and it stays where it is put: down to the ground, close behind, looking up; up until it hangs over his head. Above a ceiling everything over him is cut away
+// Third person: he stays in the middle, the lens goes round one point at his shoulders and always looks at it. The mouse alone carries it, and it stays where it is put: down to the ground, close behind, looking up; up until it hangs over his head. It never leaves the rooms and nothing is ever cut away for it
 function chase(dt, dead, e, ledge, fall) {
   const tx = p.x, ty = p.y; if (abs(tx - K.p[0]) > 4 || abs(ty - K.p[1]) > 4) snap = true; const w = q => snap ? 1e3 : q, goal = H.f > 0 ? PI : 0, air = H.mode === 'leap' ? H.fly.y : H.mode === 'hop' ? H.from.y : ty;
   if (snap) { K.x = [tx, 0]; K.y = [ty, 0]; K.lift = [0, 0]; K.p = [tx, ty]; K.a = K.a0 = K.a1 = goal; K.u = 0; K.at = 9 }
-  const lay = ease(K.lay, dead ? H.f * (H.how === 'back' ? -1 : H.how === 'pierced' ? 0 : .6) : 0, dead ? 5 : w(5), dt); ex = hung(K.x, tx, (tx - K.p[0]) / dt, 15, dt) + lay; ey = hung(K.y, ty, (ty - K.p[1]) / dt, 15, dt) - ease(K.lift, max(0, ty - air) * .5, w(16), dt); K.p = [tx, ty];
+  const vx = (tx - K.p[0]) / dt, vy = (ty - K.p[1]) / dt, lay = ease(K.lay, dead ? H.f * (H.how === 'back' ? -1 : H.how === 'pierced' ? 0 : .6) : 0, dead ? 5 : w(5), dt); ex = hung(K.x, tx, (tx - K.p[0]) / dt, 15, dt) + lay; ey = hung(K.y, ty, (ty - K.p[1]) / dt, 15, dt) - ease(K.lift, max(0, ty - air) * .5, w(16), dt); K.p = [tx, ty];
   pt = clamp(pt + ly, LOW, HIGH); ly = 0; const up = ease(K.tilt, dead ? max(pt, .6) : e ? max(pt, .46) : pt, e || dead ? w(6) : w(24), dt);
   // Round him in one even sweep when he turns about
   if (goal !== K.a1) { K.a0 = K.a; K.u0 = K.u; K.a1 = goal; K.at = 0; K.T = .56 } if (K.at < K.T) { K.at = min(K.T, K.at + dt); const u = K.at / K.T, d = K.a1 - K.a0, v = K.u0 * K.T, q = u * u * u, was_ = K.a; K.a = K.a0 + v * (u - 6 * q + 8 * q * u - 3 * q * u * u) + d * (10 * q - 15 * q * u + 6 * q * u * u); K.u = (K.a - was_) / dt } else { K.a = K.a1; K.u = 0 }
-  const at = K.a, cs = Math.cos(at), sn = sin(at), base = lens(); if (abs(cam.fov - base) > .01) { cam.fov = base; cam.updateProjectionMatrix() }
-  // How far: all of him in the picture. The ground brings it close, a ceiling too, until it has risen far enough to go through
-  const hub = ease(K.tall, dead ? .5 : ledge ? 1.3 : 1.48, w(5), dt), full = clamp(1.72 / Math.tan(base * PI / 360), 2.6, 4.4), lo = ease(K.lo, max(World.ground(p.x, p.y + .5), p.y - 1.3) + .24 - p.y, w(9), dt), q_ = clamp((up - .66) / .34, 0, 1), over = q_ * q_ * (3 - 2 * q_), flat_ = up < 0 ? min(full, (hub - lo) / max(.01, sin(-up))) : min(full, (2.74 - hub) / max(.01, sin(up))), far = ease(K.far, flat_ + (full - flat_) * over, w(18), dt);
-  const a = far * Math.cos(up), r = 1 / Math.hypot(cs / a, sn / min(a, SIDE)), off = ease(K.side, e ? .55 : 0, w(4.5), dt);
+  const at = K.a, cs = Math.cos(at), sn = sin(at), base = lens();
+  // How far: all of him in the picture. Ground and ceiling bring it close, and it looks a moment ahead of him, so it is through a gap before he is. The closer, the wider it sees
+  const hub = ease(K.tall, dead ? .5 : ledge ? 1.3 : 1.48, w(5), dt), full = clamp(1.72 / Math.tan(base * PI / 360), 2.6, 4.4), dx = cs * Math.cos(up), dy = sin(up), now = World.reach(ex, ey + hub, dx, dy, full), lim = max(.7, min(now, World.reach(ex + vx * .1, ey + hub + vy * .1, dx, dy, full))); let far = ease(K.far, lim, w(lim < K.far[0] ? 26 : 5), dt); if (far > now + .25) { far = max(.7, now + .25); K.far = [far, 0] }
+  const a = far * Math.cos(up), r = 1 / Math.hypot(cs / a, sn / min(a, SIDE)), off = ease(K.side, e ? .55 : 0, w(4.5), dt), fov = base + max(0, 74 - base) * clamp((2.5 - Math.hypot(r, far * sin(up))) / 1.3, 0, 1); if (abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix() }
   eye.set(ex + cs * r, ey + hub + far * sin(up), Z + sn * r + off); aim.set(ex, ey + hub, Z + off * .6);
-  // The storey he is on, or the one he is climbing to
-  const row = Math.floor((p.y + (ledge ? 2.3 : .3)) / S), head = row * S + World.HEAD, above = eye.y > head - .06;
-  const shut = !above && (ledge || H.st === 'air' || H.st === 'climb' || open > .02 || dead || eye.y - p.y > 2.3) && hidden(eye.x, eye.y, p.x, p.y); open = clamp(open + (shut ? 6 : -4) * dt, 0, 1); cut.k.value = open * .85; cut.a.value.copy(eye); cut.b.value.set(p.x, above ? head : p.y + .9, Z); cut.f.value = H.f;
-  whole(); if (above) { cut.out.value = 1; const c = World.caps[row]; if (c) c.visible = true } World.behind[0].visible = at > PI / 2; World.behind[1].visible = at <= PI / 2;
-  cam.position.copy(eye); cam.lookAt(aim); snap = false
+  // Under an arch it ducks where the vault comes down to the sides
+  const i = tile(eye.x), k = Math.floor(eye.y / S), vault = World.arches.has(i + ':' + k) ? clamp((.95 - abs(eye.x - C(i))) / .55, 0, 1) : 0; if (vault) { const top = k * S + 1.55 + 1.15 * Math.sqrt(max(0, 1 - ((eye.z - Z) / .95) ** 2)); if (eye.y > top) eye.y += (top - eye.y) * vault }
+  World.behind[0].visible = at > PI / 2; World.behind[1].visible = at <= PI / 2; cam.position.copy(eye); cam.lookAt(aim); snap = false
 }
 const RUN_ = 5.2, exitY = World.exit.y, eyeB = new T.Vector3();
 function tick(dt) {
