@@ -40,9 +40,9 @@ export function mover(g) {
     const m = H.mode, w = g.want(), use = I.use, press = use && !wasUse, foe = g.foe(); H.wary = foe && !H.sword && abs(foe.x - p.x) < 7; if (m !== 'leave') p.z += (Z - p.z) * min(1, dt * 5); if (H.dare && abs(p.x - H.dare.x) > 1.3) H.dare = null; const push = I.low && !wasLow; wasLow = I.low; H.spin = 0;
     if (m !== 'leave' && m !== 'down' && !floor(p.x, p.y) && !(m === 'off' && H.t < H.dur)) { const gave = tile(p.x) === H.on; H.late = gave ? 0 : .12; H.armed = false; H.ran = hypot(H.vx, H.vz); fall(); H.slip = true; if (gave) H.top -= S; return } H.on = tile(p.x); // A tile that gives way softens the drop
     if (H.sword && foe && (m === 'stand' || m === 'go') && abs(foe.x - p.x) < 4.4 && sign(foe.x - p.x) === H.f) { H.armed = true; H.low = false; mode('duel'); g.fight.enter(); return }
-    // About turn. In a fight it is a way out
-    if (tap.turn > 0 && (m === 'stand' || m === 'go' || m === 'duel' && !H.act && H.stun <= 0 || (m === 'probe' || m === 'land') && H.t > .6 || m === 'bow' && H.t > .3)) { used('turn'); H.armed = false; H.low = false; H.y0 = H.f * PI / 2; H.f = -H.f; H.skid = 0; g.sfx('step', .7); return mode('turn', .46) }
-    if (m === 'turn') { const s = Math.exp(-dt * 7); H.vx *= s; slide(p, H.vx * dt, 0, true); H.yaw = H.y0 + PI * soft((H.t - .04) / .36); H.spin = 0; if (H.t >= H.dur) { H.yaw = H.f * PI / 2; H.vx = 0; stand() } return }
+    // About turn, always with his back to the lens. In a fight it is a way out
+    if (tap.turn > 0 && (m === 'stand' || m === 'go' || m === 'duel' && !H.act && H.stun <= 0 || (m === 'probe' || m === 'land') && H.t > .6 || m === 'bow' && H.t > .3)) { used('turn'); H.armed = false; H.low = false; H.y0 = H.f * PI / 2; H.way = H.f; H.f = -H.f; H.skid = 0; g.sfx('step', .7); return mode('turn', .46) }
+    if (m === 'turn') { const s = Math.exp(-dt * 7); H.vx *= s; slide(p, H.vx * dt, 0, true); H.yaw = H.y0 + H.way * PI * soft((H.t - .04) / .38); H.spin = 0; if (H.t >= H.dur) { H.yaw = H.f * PI / 2; H.vx = 0; stand() } return }
     if (m === 'duel') return g.fight.hero(dt, foe, w);
     if (m === 'bow') { if (H.t >= H.dur) stand(); else return }
     // A foot goes out over nothing and comes back. The second time he means it
@@ -57,7 +57,7 @@ export function mover(g) {
     if (m === 'land') { const s = Math.exp(-dt * 7); H.vx *= s; H.vz *= s; slide(p, H.vx * dt, H.vz * dt, true); H.v = hypot(H.vx, H.vz); if (H.t >= H.dur || H.dur < .6 && H.t > .36 && w.m) stand(); else return }
     if (m === 'away' && (H.t >= H.dur || w.m)) { H.armed = false; stand() }
     H.low = I.low;
-    if (push) { const d = -H.f, b = brink(p.x, p.y, d), i = tile(p.x + d * b - d * .1), n = i + d; if (b < 1.05 && abs(sin(H.yaw)) > .6 && !solid(C(n), p.y - 2.2, 1.6) && !barred(p.x, p.x + d)) { H.low = false; mode('down', .85); H.x0 = p.x; H.l = { n: i, y: p.y, d: H.f, x: rim(i, d) + d * .36 }; g.sfx('grab'); return } }
+    if (push) { const d = -H.f, b = brink(p.x, p.y, d), i = tile(p.x + d * b - d * .1), n = i + d; if (b < 1.05 && abs(sin(H.yaw)) > .6 && !solid(C(n), p.y - 2.2, 1.6) && !barred(p.x, p.x + d)) { H.low = false; mode('down', 1); H.x0 = p.x; H.l = { n: i, y: p.y, d: H.f, x: rim(i, d) + d * .36 }; g.sfx('grab'); return } }
     const door = exit.o > .5 && abs(p.x - exit.x) < 1.25 && abs(p.y - exit.y) < .3; if (door && press) { H.x0 = p.x; H.z0 = p.z; H.y0 = H.yaw; H.vx = H.vz = 0; return mode('leave') }
     if (press) { const it = g.item(); if (it) { H.vx = H.vz = 0; H.yaw = atan2(it.x - p.x || H.f * .1, .1); H.f = sign(sin(H.yaw)) || 1; g.take(it); return mode('take', it.k === 'sword' ? 2.0 : 1.7) } }
     if (used('jump')) return jump(w);

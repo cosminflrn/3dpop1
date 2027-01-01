@@ -1,6 +1,6 @@
 import { AT } from './body.js';
 // Walk, jog, run, creep and backing up, worked out for any speed. A planted foot rolls over heel, sole and toes; the free leg swings by its joints; pelvis, ribs and arms answer it. Left and right are the same
-const { sin, cos, atan2, hypot, sqrt, acos, min, max, PI } = Math, TAU = PI * 2, R = PI / 180, THIGH = -AT[9][1], SHIN = -AT[10][1], SOLE = .068, BALL = .13, HEEL = .055, U = [0, .35, .72, 1];
+const { sin, cos, atan2, hypot, acos, min, max, PI } = Math, TAU = PI * 2, R = PI / 180, THIGH = -AT[9][1], SHIN = -AT[10][1], SOLE = .068, BALL = .13, HEEL = .055, U = [0, .35, .72, 1];
 // Each column is one speed, in m/s; angles in degrees. Between columns everything blends
 const V = [.3, 1.5, 3, 5.2], K = {
   len: [.62, 1.40, 2.16, 3.34], // ground covered by two steps
