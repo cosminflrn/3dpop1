@@ -14,7 +14,7 @@ Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 - Loose tiles rattle, tip, fall and shatter; the pieces lie still along the walls. A jump from below knocks them loose. Crouched, hands over his head, he is not hurt. Spikes, five timed gates that slide up into a stone lintel, plates, exit leaf and an endless stair
 - Death: four posed ends: to the knees and on the face, on the back, a hard landing, impaled half kneeling, head and arms hanging. He lies where there is floor. Dropped swords
 - Steps: walk, jog, run, creep and backing up are one gait worked out for any speed. Heel, sole and toes roll over the ground, the free leg folds and reaches, arms and ribs answer the legs, steps sound when a foot lands. Near a wall the arms swing less, so they never hit it. Guards use it too
-- Moves: wind-up, flight, landing, skid, about turn, foot over the edge, fall, death, jump up, hang, climb and drinking are posed by hand, frame by frame, after the 1989 drawings. Arms swing past the body in one arc. Skids and running leaps start from whichever foot is landing. Hands lie on top of a ledge; hands, knees, feet and head stay out of walls and floors. Unarmed, he raises his hands when a guard comes. Same result at any refresh rate
+- Moves: wind-up, flight, landing, skid, about turn, foot over the edge, fall, death, jump up, hang, climb and drinking are posed by hand, frame by frame, after the 1989 drawings. Arms swing past the body in one arc. Skids and running leaps start from whichever foot is landing. Hands lie on top of a ledge; hands, knees, feet and head stay out of walls and floors. Unarmed before a guard he shifts from foot to foot with his hands up and gives ground while there is floor behind him. Same result at any refresh rate
 - Music: lute, flute, drum and low strings in title, much lower in play, a slow track in fights. Made in code
 - Sounds: recordings in `media/sounds.mp3`, listed in `js/takes.js`: steps on stone, cloth, blows, falls, blades, stone, iron, and voices for effort, pain and death, his and the guards'. They answer in the same hall as the music. A quiet recorded hall runs under everything. Potion, spikes and a few more are still made in code
 - Checkpoints, 60-minute clock, saved progress, each potion counts once, title, pause, retry, prompts
@@ -37,6 +37,6 @@ Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 - `media/` recordings and the photographed stone, credited in README
 
 ## Next
-- One step at a time, each approved first: 1 camera (done), 2 recorded sounds and voice (done), 3 captured movement, hair, cloth, 4 calmer rooms (photographed sandstone done) and better props, 5 glow, contact shadows, dust, colour. Only the stretch from the start to the guard at tile 78
+- One step at a time, each approved first: 1 camera (done), 2 recorded sounds and voice (done), 3 captured movement, hair, cloth (folds and dirt done), 4 calmer rooms (photographed sandstone done) and better props, 5 glow, contact shadows, dust, colour. Only the stretch from the start to the guard at tile 78
 - People playing it: guard difficulty, camera, mouse speed. Real phone and graphics card check
 - Levels 2 to 12, more guard types, cutscenes and an ending

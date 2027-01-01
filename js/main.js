@@ -35,7 +35,9 @@ function guard(e, dt) { const far = abs(e.x - p.x) > 40 || abs(e.y - p.y) > 11; 
   e.a.mat.uniforms.hit.value = e.flash || 0; e.a.play(q, t, dt, e.v || 0, { x: e.x, y: e.y, z: e.z, f: e.face, vx: e.vx || 0, go: e.go, top, topT: tt, yaw: e.yaw + (e.dead ? e.face * PI / 2 : 0) }); e.a.sw.visible = !e.dead; e.trail(e.a.tip, e.a.mid, !!m && t > m.hit - .1 && t < m.hit + .1, dt);
 }
 // One line to walk on: forward is where he faces, back is back
-const want = () => { const y = I.y, m = min(1, abs(y)), x = m < .1 ? 0 : H.f * sign(y); return { x, z: 0, m: m < .1 ? 0 : m, yaw: H.f * PI / 2, back: y < 0 } };
+// With empty hands he gives ground before a blade, while there is floor behind him
+const shy = () => { const e = H.wary && (H.mode === 'stand' || H.mode === 'go') && near(); if (!e || sign(e.x - p.x) !== H.f || abs(e.x - p.x) > 2.7) return 0; const x = p.x - H.f * 1.1; return abs(World.ground(x, p.y + .3) - p.y) < .05 && !World.rocky(x, p.y + .1, 1.5) ? -.42 : 0 };
+const want = () => { const y = I.y || shy(), m = min(1, abs(y)), x = m < .1 ? 0 : H.f * sign(y); return { x, z: 0, m: m < .1 ? 0 : m, yaw: H.f * PI / 2, back: y < 0 } };
 // A word on the screen when a blow is coming: every time until it has worked
 let learnt = 0; const cued = () => learnt++; let cueT = 0; const cue = (k, t) => { if (k === 'block' && H.sword && learnt > 3) return; cueT = t; const q = $('#cue'); q.className = H.sword ? k : 'run'; q.innerHTML = !H.sword ? '<b>No blade</b> Run' : `<b>${touch ? 'Parry' : 'Right mouse'}</b> Block`; q.hidden = false; q.style.setProperty('--t', t + 's'); q.style.animation = 'none'; q.offsetWidth; q.style.animation = ''; };
 const move = mover({ I, tap, sfx, hurt, die, kill, slow, want, cue, cued, foe: near, fx: { spark: (...a) => fx.spark(...a), blood: (...a) => fx.blood(...a), glint: (...a) => fx.glint(...a), puff: (...a) => fx.puff(...a) }, puff: (...a) => fx.puff(...a),
