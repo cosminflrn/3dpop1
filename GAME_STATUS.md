@@ -24,7 +24,7 @@ Story: Vizier took the throne, Royal Heir in the tower, 60 minutes.
 
 - Three kinds of place, `kind` in `js/world.js`: palace halls with tiles to the hip, marble half columns, carpets, brass and chests; plain sandstone passages with crates and jars; bare wet cells with chains, barrels and buckets, no tiles and no banners. Posts stand where one meets another
 - Torches are forged iron baskets with coals. Chest, crate, vases, jar, bucket and barrel are scans
-- His head, hair and run, leap and climb are approved: leave them
+- His head and hair stay as they are: a change was tried and refused
 
 ## Files
 - `index.html` checks every file with the server before the start, so a browser never mixes old and new. A new script or recording goes in its list
