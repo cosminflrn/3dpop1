@@ -14,7 +14,7 @@ export const ground = (x, y) => { const i = tile(x); for (let s = max(0, Math.ce
 export const hit = (x, y, h) => { const i = tile(x); for (let s = N - 1; s >= -1; s--) { const b = Y(s); if (b + S <= y + .02 || b >= y + h) continue; if (rock(i, s)) return true; if (b > y + .02 && b - LIP < y + h && footing(i, s)) return true } return false };
 export const rocky = (x, y, h) => { const i = tile(x); for (let s = N - 1; s >= -1; s--) if (Y(s) + S > y + .02 && Y(s) < y + h && rock(i, s)) return true; return false };
 // For the lens: floors and ceilings stop it, m is how near it may come. Into an end wall it may go, out of it on the far side not
-const lid = (x, y, m) => { const k = Math.round((y + LIP / 2) / S), i = tile(x), s = N - 1 - k; return y < k * S + m && y > k * S - LIP - m && (footing(i, s) || rock(i, s) || rock(i, s + 1)) };
+export const lid = (x, y, m) => { const k = Math.round((y + LIP / 2) / S), i = tile(x), s = N - 1 - k; return y < k * S + m && y > k * S - LIP - m && (footing(i, s) || rock(i, s) || rock(i, s + 1)) };
 export const reach = (x, y, dx, dy, far) => { let was = false; for (let d = .3; d < far; d += .05) { const X = x + dx * d, Y_ = y + dy * d; if (lid(X, Y_, .2)) return d - .05; const k = rock(tile(X), N - 1 - floor(Y_ / S)); if (was && !k) return d - .3; was = k } return far };
 export const phys = { ground, rock: (x, y) => rock(tile(x), Math.ceil(N - 1 - y / S - 1e-6)) };
 export const gates = {}, plates = [], traps = [], items = [], exit = { o: 0, up: false, x: EXIT[0] * W, y: Y(EXIT[1]) };

@@ -33,11 +33,12 @@ const takes = {}, last = {}; let fx, fire;
 export async function rehearse(tell) { const jobs = []; for (const k in CAST) { takes[k] = []; for (let i = 0; i < CAST[k][0]; i++) jobs.push(k) } let n = 0, t = performance.now(); for (const k of jobs) { const d = CAST[k][3](); let m = 0; for (const x of d) m = Math.max(m, Math.abs(x)); for (let i = 0; i < d.length; i++) d[i] *= .9 / (m || 1); takes[k].push(d); n++; if (performance.now() - t > 30) { tell(n / jobs.length); await new Promise(r => setTimeout(r)); t = performance.now() } } takes.fire = [FIRE()]; await recorded() }
 // Recorded takes replace the made ones; without them the made ones stay
 async function recorded() { try { const d = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await (await fetch('media/sounds.mp3')).arrayBuffer()), a = d.getChannelData(0); for (const k in TAKES) takes[k] = TAKES[k][2].map(([t, n]) => { let i = Math.max(0, (t - .03) * d.sampleRate | 0); const e = Math.min(a.length, (t + n + .05) * d.sampleRate | 0); while (i < e && Math.abs(a[i]) < .006) i++; const q = a.slice(i, e); q.rate = d.sampleRate; return q }) } catch { } }
-// The hall itself: air, drips, far iron. One long take that goes round
-const air = new Audio('media/hall.mp3'); air.loop = true; air.preload = 'auto';
+// The hall itself: air moving far off, now and then a drop of water. No notes in it, so it never quarrels with the music
+const air = () => { const s = C.createBufferSource(), f = C.createBiquadFilter(), g = C.createGain(), l = C.createOscillator(), lg = C.createGain(), n = C.sampleRate * 9, b = C.createBuffer(1, n, C.sampleRate), d = b.getChannelData(0); let q = 0; for (let i = 0; i < n; i++) { q += ((Math.random() * 2 - 1) - q) * .03; d[i] = q } for (let i = 0; i < 9000; i++) d[i] = d[i] * i / 9000 + d[n - 9000 + i] * (1 - i / 9000); s.buffer = b; s.loop = true; s.loopEnd = (n - 9000) / C.sampleRate; f.type = 'lowpass'; f.frequency.value = 260; g.gain.value = .11; l.frequency.value = .07; lg.gain.value = .05; l.connect(lg).connect(g.gain); s.connect(f).connect(g).connect(M); s.start(); l.start();
+  const drop = () => { if (C.state === 'running' && mode !== 'title') { const t = C.currentTime, o = C.createOscillator(), e = C.createGain(), p = 620 + Math.random() * 500; o.frequency.setValueAtTime(p, t); o.frequency.exponentialRampToValueAtTime(p * 1.5, t + .05); env(e, t, .035, .07, .003); o.connect(e); pan(e, Math.random() * 1.6 - .8).connect(hall); o.start(t); o.stop(t + .2) } setTimeout(drop, 5000 + Math.random() * 11000) }; setTimeout(drop, 4000) };
 const cut = d => { if (d.b) return d.b; const b = C.createBuffer(1, d.length, d.rate || RATE); b.copyToChannel(d, 0); return d.b = b };
-// A body is cloth, skin and a voice: what sounds along with what, how often
-const ALSO = { jump: ['effort', .45], hurt: ['pain', 1], die: ['dying', 1], groan: ['foedie', 1] };
+// A voice only when he is hurt or dies, low and short
+const ALSO = { hurt: ['pain', .8], die: ['dying', 1], groan: ['foedie', 1] };
 const one = (n, v) => { const q = takes[n]; if (!q?.length) return; let i = Math.random() * q.length | 0; if (i === last[n]) i = (i + 1) % q.length; last[n] = i; const s = C.createBufferSource(), g = C.createGain(), w = C.createGain(), k = TAKES[n] || [CAST[n][1], CAST[n][2]]; s.buffer = cut(q[i]); s.playbackRate.value = .95 + Math.random() * .1; g.gain.value = k[0] * v; w.gain.value = k[1] * k[0] * v * 2.2; s.connect(g).connect(fx); s.connect(w).connect(hall); s.start() };
 export const sfx = (n, v = 1) => { if (!C || C.state !== 'running') return; if (TUNES[n]) return TUNES[n](); const a = ALSO[n]; if (a && takes[a[0]] && Math.random() < a[1]) one(a[0], v); if (!(a && n !== 'jump' && takes[a[0]])) one(n, v) };
 // Torches near him: how loud
@@ -47,9 +48,9 @@ export function wake() {
     C = new (window.AudioContext || webkitAudioContext)(); M = C.createGain(); M.gain.value = muted ? 0 : .8;
     const k = C.createDynamicsCompressor(); M.connect(k).connect(C.destination);
     N = C.createBuffer(1, C.sampleRate, C.sampleRate); const d = N.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    room(); fx = C.createGain(); fx.gain.value = .95; fx.connect(M); { const g = C.createGain(); g.gain.value = .5; C.createMediaElementSource(air).connect(g).connect(M) } const m = mode; mode = ''; music(m); setInterval(tick, 80);
+    room(); fx = C.createGain(); fx.gain.value = .95; fx.connect(M); air(); const m = mode; mode = ''; music(m); setInterval(tick, 80);
   }
-  if (C.state !== 'running') C.resume(); air.play().catch(() => { });
+  if (C.state !== 'running') C.resume();
 }
 export const hush = h => { if (C) h ? C.suspend() : C.resume() };
 export const isMuted = () => muted;
