@@ -27,7 +27,7 @@ export function music(m) { if (m === mode) return; mode = m; if (!C) return; con
 function tick() { const s = SONG[mode]; if (!C || C.state !== 'running' || !s) return; const d = 15 / s.bpm; if (next < C.currentTime) next = C.currentTime + .05; while (next < C.currentTime + .35) { play16(s, lay[mode], step, next, d); next += d; step++ } }
 const run = (a, d, v = .4) => a.forEach((m, i) => { pluck(hall, m, C.currentTime + .02 + i * d, v * .9); pluck(M, m, C.currentTime + .02 + i * d, v) });
 // Few notes for the big moments; everything else is foley
-const TUNES = { heal: () => run([69, 70, 74, 78], .09), blade: () => run([50, 57, 62, 66, 69, 74], .12, .5), down: () => run([50, 54, 57, 62, 66], .11, .38), door: () => run([50, 57, 62, 63, 66], .16, .45), win: () => run([62, 66, 69, 74, 75, 74, 78, 81], .17, .5) };
+const TUNES = { chime: () => run([74, 62], .02, .5), heal: () => run([69, 70, 74, 78], .09), blade: () => run([50, 57, 62, 66, 69, 74], .12, .5), down: () => run([50, 54, 57, 62, 66], .11, .38), door: () => run([50, 57, 62, 63, 66], .16, .45), win: () => run([62, 66, 69, 74, 75, 74, 78, 81], .17, .5) };
 const takes = {}, last = {}; let fx, fire;
 // Made while the bar fills, one take at a time
 export async function rehearse(tell) { const jobs = []; for (const k in CAST) { takes[k] = []; for (let i = 0; i < CAST[k][0]; i++) jobs.push(k) } let n = 0, t = performance.now(); for (const k of jobs) { const d = CAST[k][3](); let m = 0; for (const x of d) m = Math.max(m, Math.abs(x)); for (let i = 0; i < d.length; i++) d[i] *= .9 / (m || 1); takes[k].push(d); n++; if (performance.now() - t > 30) { tell(n / jobs.length); await new Promise(r => setTimeout(r)); t = performance.now() } } takes.fire = [FIRE()]; await recorded() }

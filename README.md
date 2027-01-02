@@ -1,27 +1,28 @@
 # 3DPOP1
-A 1989-style dungeon platformer rebuilt in 3D for the browser. The Royal Heir is locked in the tower. You have 60 minutes.
+A 1989-style dungeon platformer rebuilt in 3D for the browser. The Princess is locked in the tower. You have 60 minutes.
 
 **Play:** https://cosminflrn.github.io/3dpop1/
 
 | | Windows | Android |
 |---|---|---|
-| Run, back up | W, S | Stick up, down |
+| Run. Tap: one tile | W | Stick up |
+| Careful step back | S | Stick down |
 | About turn | Q | Turn |
-| Full screen | F, or the button | Button |
-| Look up, down | Mouse | Drag right side |
-| Jump up. Then keep going to climb | Space, hold W | Jump, hold stick up |
-| Leap | W + Space, either first | Stick up + Jump |
+| Running leap back | Q + Space at a run | Turn + Jump at a run |
+| Hop. At a run: long leap | Space | Jump |
+| Leap from a stand | W + Space | Stick up + Jump |
+| Climb | Hold Space under a ledge | Hold Jump |
+| Take, drink, leave | Shift | Use |
 | Hold a ledge | Shift, hold | Use, hold |
-| Let go of a ledge | S or C | Stick down |
-| Careful step, take, leave | Shift | Use |
-| Crouch. Back to a ledge: climb down | C | Low |
-| Strike | LMB | Sword |
-| Block. At the last moment: parry | RMB, hold | Parry, hold |
-| Pause, resume | Esc | II |
+| One careful step | Shift + W or S | Use + stick |
+| Crouch, climb down, sheathe | C | Low |
+| Draw, strike | LMB | Sword |
+| Parry as the blow comes | RMB | Parry |
+| Look up, down | Mouse | Drag right side |
+| Full screen | F, or the button | Button |
+| Pause | Esc | II |
 
-At an edge, W or S drops him. With Shift he stops there. Press again and he feels for the ground and pulls his foot back; once more and he goes.
-
-His blade glints: parry. Then strike at once, he cannot stop it. Mashing gets you killed.
+His blade glints: parry. Then strike at once, he cannot stop it. Die and the level starts over, but the clock runs on.
 
 Local: `python -m http.server`
 

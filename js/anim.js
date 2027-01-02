@@ -17,7 +17,7 @@ export const mirror = k => CLIP[k + '2'] = { ...CLIP[k], keys: CLIP[k].keys.map(
 // Tilt of the blade from upright, in twelfths of a second through each move
 export const tilt = () => 1.3, bare = (s, t) => s === 'draw' && t < .12 || s === 'pick' && t < .5 || s === 'away' && t > .33;
 // Which move now, and how far into it
-const A = { s: 'stand', t: 0, m: '', p: 0, odd: false }, TAIL = new Set(['soft', 'settle', 'bow', 'land', 'hard', 'away', 'pick', 'drink', 'stop', 'brake', 'turn', 'turn2', 'probe', 'probe2', 'probeb', 'probeb2']);
+const A = { s: 'stand', t: 0, m: '', p: 0, odd: false }, TAIL = new Set(['soft', 'settle', 'bow', 'land', 'hard', 'away', 'pick', 'drink', 'stop', 'brake', 'turn', 'turn2', 'probe', 'probe2', 'probeb', 'probeb2', 'bump']);
 // Moves that start from a step have a left and a right version: the foot that is landing goes first
 const ODD = new Set(['brake', 'stop', 'leap', 'leapb', 'leapc', 'settle']), lead = A => A.s === 'gait' ? A.p > .25 && A.p < .75 : A.odd;
 export function frameOf(H, dt) {
@@ -30,6 +30,6 @@ export function frameOf(H, dt) {
   else if (m === 'leap') { const s = H.fly.run ? H.fly.kind : 'fly'; if (H.fly.hang && T > H.fly.dur * .62) on('up', .24); else on(s, Math.min(1, T / H.fly.dur) * CLIP[s].len) }
   else if (m === 'land') { const s = H.dur > 1 ? 'hard' : 'land'; if (T > CLIP[s].len) run('stand'); else on(s) } else if (m === 'bow') on('bow'); else if (m === 'turn') on(H.way < 0 ? 'turn2' : 'turn'); else if (m === 'probe') on((H.rev ? 'probeb' : 'probe') + (H.odd ? '2' : '')); else if (m === 'off') on(H.rev ? 'probeb' : 'off', (H.rev ? .5 : CLIP.off.len) * min(1, T / H.dur)); else if (m === 'dip') on('dip', CLIP.dip.len * T / H.dur); else if (m === 'rise' || m === 'hop') on('up'); else if (m === 'hang') on(H.l.wall ? 'still' : 'hang'); else if (m === 'climb') on('climb', H.k * CLIP.climb.len); else if (m === 'down') on('down', T / H.dur * CLIP.down.len);
   else if (m === 'take') on(H.dur > 1.9 ? 'pick' : 'drink');
-  else if (m === 'duel') { if (H.stun > 0) on('hurt', .36 - H.stun); else if (H.dodge > 0) on('dodge', .46 - H.dodge); else if (H.deflect > 0) on('parry', .36 - H.deflect); else if (H.act) on('strike', H.act.t); else if (H.jar > 0) on('jar', .26 - H.jar); else if (H.out > 0) on('draw', .36 - H.out); else run(H.block ? 'block' : 'ready') }
+  else if (m === 'duel') { if (H.swap) on('parry', min(.34, H.swap.t * .74)); else if (H.stun > 0) on('hurt', .36 - H.stun); else if (H.dodge > 0) on('dodge', .46 - H.dodge); else if (H.deflect > 0) on('parry', .36 - H.deflect); else if (H.act) on('strike', H.act.t); else if (H.jar > 0) on('jar', .26 - H.jar); else if (H.out > 0) on('draw', .36 - H.out); else run(H.block ? 'block' : 'ready') }
   else on(m); return A; // fall, away
 }
